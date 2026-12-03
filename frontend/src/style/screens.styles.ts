@@ -75,7 +75,7 @@ export const habitatScreenStyles = StyleSheet.create({
     flex: 1,
     width: '100%',
     maxWidth: 560,
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
   mobileTimerBlock: {
     width: '100%',

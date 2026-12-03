@@ -5,3 +5,4 @@ export * from './components.styles';
 export * from './screens.styles';
 export * from './navigation.styles';
 export * from './onboarding.styles';
+export * from './agenda.styles';

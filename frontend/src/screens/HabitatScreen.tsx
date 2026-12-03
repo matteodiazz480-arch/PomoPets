@@ -12,7 +12,6 @@ import ProfileModal from '../components/ProfileModal';
 import RenameModal from '../components/RenameModal';
 import RewardModal from '../components/RewardModal';
 import SpeechBubble from '../components/SpeechBubble';
-import TaskList from '../components/TaskList';
 import TimerRing from '../components/TimerRing';
 import TopBar from '../components/TopBar';
 import XPBar from '../components/XPBar';
@@ -107,13 +106,13 @@ export default function HabitatScreen() {
   const desktop = width >= 900;
   const timerSize = desktop
     ? Math.min(width >= 1050 ? 280 : 220, height * 0.31)
-    : height <= 780
-      ? 104
-      : 114;
+    : height <= 750
+      ? 146
+      : 164;
   const largeControls = width >= 1100;
   const petSize = desktop
     ? Math.min(440, height * 0.5, (width - 356) * 0.44)
-    : Math.min(204, height * 0.24, width * 0.53);
+    : Math.min(208, height * 0.245, width * 0.54);
   const {
     state,
     level,
@@ -130,9 +129,6 @@ export default function HabitatScreen() {
     lastReward,
     clearLastReward,
     setPetName,
-    addTask,
-    toggleTask,
-    deleteTask,
   } = useGame();
   const [profileVisible, setProfileVisible] = useState(false);
   const [coinStoreVisible, setCoinStoreVisible] = useState(false);
@@ -209,179 +205,90 @@ export default function HabitatScreen() {
           ]}
         >
           <View style={habitatScreenStyles.focusInner}>
-            {desktop ? (
-              <View style={[habitatScreenStyles.card, habitatScreenStyles.desktopCard]}>
-                {state.studyPlan && (
-                  <View style={habitatScreenStyles.planPill}>
-                    <Text style={habitatScreenStyles.planPillText}>
-                      Hoy: {state.minutesStudiedToday}/{state.studyPlan.dailyGoalMinutes} min · Pausa {state.breakMinutes}m
-                    </Text>
-                  </View>
-                )}
+            <View style={[habitatScreenStyles.card, desktop && habitatScreenStyles.desktopCard]}>
+              {state.studyPlan && (
+                <View style={habitatScreenStyles.planPill}>
+                  <Text style={habitatScreenStyles.planPillText}>
+                    Hoy: {state.minutesStudiedToday}/{state.studyPlan.dailyGoalMinutes} min · Pausa {state.breakMinutes}m
+                  </Text>
+                </View>
+              )}
 
-                <Text style={[habitatScreenStyles.phaseLabel, habitatScreenStyles.desktopPhaseLabel]}>
-                  {phase === 'idle' && 'Listo para estudiar'}
-                  {phase === 'focus' && 'Enfoque en curso'}
-                  {phase === 'break' && 'Tiempo de Descanso'}
-                </Text>
+              <Text style={[habitatScreenStyles.phaseLabel, desktop && habitatScreenStyles.desktopPhaseLabel]}>
+                {phase === 'idle' && 'Listo para estudiar'}
+                {phase === 'focus' && 'Enfoque en curso'}
+                {phase === 'break' && 'Tiempo de Descanso'}
+              </Text>
 
-                <TimerRing
-                  progress={phase === 'idle' ? 0 : progress}
-                  label={formatTime(secondsLeft)}
-                  sublabel={phase === 'break' ? 'Descanso' : `${state.pomodoroMinutes} min sesión`}
-                  size={timerSize}
-                />
+              <TimerRing
+                progress={phase === 'idle' ? 0 : progress}
+                label={formatTime(secondsLeft)}
+                sublabel={phase === 'break' ? 'Descanso' : `${state.pomodoroMinutes} min sesión`}
+                size={timerSize}
+              />
 
+              {phase === 'idle' && (
+                <View style={habitatScreenStyles.durationsRow}>
+                  {getDurationChoices(state.studyPlan?.pomodoroMinutes).map((d) => (
+                    <DurationButton
+                      key={d}
+                      minutes={d}
+                      active={state.pomodoroMinutes === d}
+                      recommended={state.studyPlan?.pomodoroMinutes === d}
+                      desktop={desktop}
+                      onSelect={() => {
+                        if (state.pomodoroMinutes === d) return;
+                        playSound('tap');
+                        setPomodoroMinutes(d);
+                      }}
+                    />
+                  ))}
+                </View>
+              )}
+
+              <View style={[habitatScreenStyles.controlsRow, desktop && habitatScreenStyles.desktopControlsRow]}>
                 {phase === 'idle' && (
-                  <View style={habitatScreenStyles.durationsRow}>
-                    {getDurationChoices(state.studyPlan?.pomodoroMinutes).map((d) => (
-                      <DurationButton
-                        key={d}
-                        minutes={d}
-                        active={state.pomodoroMinutes === d}
-                        recommended={state.studyPlan?.pomodoroMinutes === d}
-                        desktop={desktop}
-                        onSelect={() => {
-                          if (state.pomodoroMinutes === d) return;
-                          playSound('tap');
-                          setPomodoroMinutes(d);
-                        }}
-                      />
-                    ))}
-                  </View>
-                )}
-
-                <View style={[habitatScreenStyles.controlsRow, habitatScreenStyles.desktopControlsRow]}>
-                  {phase === 'idle' && (
-                    <PrimaryButton
-                      key="btn-start"
-                      label="Iniciar Pomodoro"
-                      iconName="play"
-                      size={largeControls ? 'large' : 'default'}
-                      onPress={startFocus}
-                    />
-                  )}
-                  {phase !== 'idle' && isRunning && (
-                    <PrimaryButton
-                      key="btn-pause"
-                      label="Pausar"
-                      iconName="pause"
-                      variant="secondary"
-                      size={largeControls ? 'large' : 'default'}
-                      onPress={pause}
-                    />
-                  )}
-                  {phase !== 'idle' && !isRunning && (
-                    <PrimaryButton
-                      key="btn-resume"
-                      label="Reanudar"
-                      iconName="play"
-                      size={largeControls ? 'large' : 'default'}
-                      onPress={resume}
-                    />
-                  )}
-                  {phase !== 'idle' && (
-                    <View style={habitatScreenStyles.resetWrap}>
-                      <PrimaryButton
-                        key="btn-reset"
-                        label="Reiniciar"
-                        iconName="refresh"
-                        variant="ghost"
-                        size={largeControls ? 'large' : 'default'}
-                        onPress={reset}
-                      />
-                    </View>
-                  )}
-                </View>
-              </View>
-            ) : (
-              <View style={habitatScreenStyles.mobileTimerBlock}>
-                {state.studyPlan && (
-                  <View style={habitatScreenStyles.planPill}>
-                    <Text style={habitatScreenStyles.planPillText}>
-                      Hoy: {state.minutesStudiedToday}/{state.studyPlan.dailyGoalMinutes} min · Pausa {state.breakMinutes}m
-                    </Text>
-                  </View>
-                )}
-
-                <View style={habitatScreenStyles.mobileTimerRow}>
-                  <TimerRing
-                    progress={phase === 'idle' ? 0 : progress}
-                    label={formatTime(secondsLeft)}
-                    sublabel={phase === 'break' ? 'Descanso' : 'Foco'}
-                    size={timerSize}
+                  <PrimaryButton
+                    key="btn-start"
+                    label="Iniciar Pomodoro"
+                    iconName="play"
+                    size={largeControls ? 'large' : 'default'}
+                    onPress={startFocus}
                   />
-
-                  <View style={habitatScreenStyles.mobileTimerSide}>
-                    {phase === 'idle' ? (
-                      <View style={[habitatScreenStyles.durationsRow, { marginTop: 0 }]}>
-                        {getDurationChoices(state.studyPlan?.pomodoroMinutes).map((d) => (
-                          <DurationButton
-                            key={d}
-                            minutes={d}
-                            active={state.pomodoroMinutes === d}
-                            recommended={state.studyPlan?.pomodoroMinutes === d}
-                            desktop={false}
-                            onSelect={() => {
-                              if (state.pomodoroMinutes === d) return;
-                              playSound('tap');
-                              setPomodoroMinutes(d);
-                            }}
-                          />
-                        ))}
-                      </View>
-                    ) : (
-                      <Text style={[habitatScreenStyles.phaseLabel, { marginBottom: 0 }]}>
-                        {phase === 'focus' ? 'Enfoque en curso' : 'Tiempo de Descanso'}
-                      </Text>
-                    )}
-
-                    {phase === 'idle' && (
-                      <PrimaryButton
-                        key="btn-start"
-                        label="Iniciar"
-                        iconName="play"
-                        onPress={startFocus}
-                      />
-                    )}
-                    {phase !== 'idle' && isRunning && (
-                      <PrimaryButton
-                        key="btn-pause"
-                        label="Pausar"
-                        iconName="pause"
-                        variant="secondary"
-                        onPress={pause}
-                      />
-                    )}
-                    {phase !== 'idle' && !isRunning && (
-                      <PrimaryButton
-                        key="btn-resume"
-                        label="Reanudar"
-                        iconName="play"
-                        onPress={resume}
-                      />
-                    )}
-                    {phase !== 'idle' && (
-                      <PrimaryButton
-                        key="btn-reset"
-                        label="Reiniciar"
-                        iconName="refresh"
-                        variant="ghost"
-                        onPress={reset}
-                      />
-                    )}
+                )}
+                {phase !== 'idle' && isRunning && (
+                  <PrimaryButton
+                    key="btn-pause"
+                    label="Pausar"
+                    iconName="pause"
+                    variant="secondary"
+                    size={largeControls ? 'large' : 'default'}
+                    onPress={pause}
+                  />
+                )}
+                {phase !== 'idle' && !isRunning && (
+                  <PrimaryButton
+                    key="btn-resume"
+                    label="Reanudar"
+                    iconName="play"
+                    size={largeControls ? 'large' : 'default'}
+                    onPress={resume}
+                  />
+                )}
+                {phase !== 'idle' && (
+                  <View style={habitatScreenStyles.resetWrap}>
+                    <PrimaryButton
+                      key="btn-reset"
+                      label="Reiniciar"
+                      iconName="refresh"
+                      variant="ghost"
+                      size={largeControls ? 'large' : 'default'}
+                      onPress={reset}
+                    />
                   </View>
-                </View>
+                )}
               </View>
-            )}
-            <TaskList
-              tasks={state.tasks}
-              onAdd={addTask}
-              onToggle={toggleTask}
-              onDelete={deleteTask}
-              desktop={desktop}
-              compact={!desktop}
-            />
+            </View>
           </View>
         </View>
       </View>

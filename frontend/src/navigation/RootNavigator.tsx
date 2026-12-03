@@ -7,12 +7,12 @@ import { Animated, Platform, StyleSheet, Text, TouchableOpacity, View, useWindow
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { playSound } from '../audio/sounds';
 import HabitatBackground from '../components/HabitatBackground';
+import AgendaScreen from '../screens/AgendaScreen';
 import HabitatScreen from '../screens/HabitatScreen';
 import PcNotAvailableScreen from '../screens/PcNotAvailableScreen';
 import PetCareScreen from '../screens/PetCareScreen';
 import ProgressScreen from '../screens/ProgressScreen';
 import ShopScreen from '../screens/ShopScreen';
-import TournamentScreen from '../screens/TournamentScreen';
 import { colors, rootNavigatorStyles } from '../style';
 
 const Tab = createBottomTabNavigator();
@@ -23,7 +23,7 @@ const TABS: Record<string, { icon: IconName; iconFocused: IconName; label: strin
   Habitat: { icon: 'home-outline', iconFocused: 'home', label: 'Hábitat' },
   Mascota: { icon: 'paw-outline', iconFocused: 'paw', label: 'Mascota' },
   Tienda: { icon: 'bag-outline', iconFocused: 'bag', label: 'Tienda' },
-  Torneo: { icon: 'trophy-outline', iconFocused: 'trophy', label: 'Torneo' },
+  Agenda: { icon: 'calendar-outline', iconFocused: 'calendar', label: 'Agenda' },
   Progreso: { icon: 'star-outline', iconFocused: 'star', label: 'Progreso' },
 };
 
@@ -49,7 +49,7 @@ function AppTabs({ desktop }: { desktop: boolean }) {
       <Tab.Screen name="Habitat" component={HabitatScreen} />
       <Tab.Screen name="Mascota" component={PetCareScreen} />
       <Tab.Screen name="Tienda" component={ShopScreen} />
-      <Tab.Screen name="Torneo" component={TournamentScreen} />
+      <Tab.Screen name="Agenda" component={AgendaScreen} />
       <Tab.Screen name="Progreso" component={ProgressScreen} />
     </Tab.Navigator>
   );

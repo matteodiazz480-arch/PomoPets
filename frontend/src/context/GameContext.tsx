@@ -42,6 +42,17 @@ export type Task = {
   done: boolean;
 };
 
+export type AgendaCategory = 'study' | 'exam' | 'deadline' | 'other';
+
+export type AgendaEvent = {
+  id: string;
+  dateKey: string;
+  title: string;
+  time?: string;
+  category: AgendaCategory;
+  done: boolean;
+};
+
 type GameState = {
   playerId: string;
   playerName: string;
@@ -51,6 +62,7 @@ type GameState = {
   photoUrl: string | null;
   petName: string | null;
   tasks: Task[];
+  agendaEvents: AgendaEvent[];
   coins: number;
   totalXp: number;
   streak: number;
@@ -84,6 +96,7 @@ const DEFAULT_STATE: GameState = {
   photoUrl: null,
   petName: null,
   tasks: [],
+  agendaEvents: [],
   coins: 40,
   totalXp: 0,
   streak: 0,
@@ -166,6 +179,9 @@ type GameContextValue = {
   addTask: (text: string) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
+  addAgendaEvent: (params: { dateKey: string; title: string; time?: string; category: AgendaCategory }) => void;
+  toggleAgendaEvent: (id: string) => void;
+  deleteAgendaEvent: (id: string) => void;
   completeOnboarding: (params: {
     plan: StudyPlan;
     playerName?: string;
@@ -730,6 +746,37 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, tasks: prev.tasks.filter((t) => t.id !== id) }));
   }, []);
 
+  const addAgendaEvent = useCallback(
+    (params: { dateKey: string; title: string; time?: string; category: AgendaCategory }) => {
+      const trimmed = params.title.trim().slice(0, 60);
+      if (!trimmed) return;
+      const ev: AgendaEvent = {
+        id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        dateKey: params.dateKey,
+        title: trimmed,
+        time: params.time?.trim().slice(0, 10) || undefined,
+        category: params.category,
+        done: false,
+      };
+      setState((prev) => ({ ...prev, agendaEvents: [...(prev.agendaEvents ?? []), ev] }));
+    },
+    []
+  );
+
+  const toggleAgendaEvent = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      agendaEvents: (prev.agendaEvents ?? []).map((e) => (e.id === id ? { ...e, done: !e.done } : e)),
+    }));
+  }, []);
+
+  const deleteAgendaEvent = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      agendaEvents: (prev.agendaEvents ?? []).filter((e) => e.id !== id),
+    }));
+  }, []);
+
   const completeOnboarding = useCallback(
     (params: { plan: StudyPlan; playerName?: string; authUser?: SecureAuthUser }) => {
       const { plan, playerName, authUser } = params;
@@ -878,6 +925,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     addTask,
     toggleTask,
     deleteTask,
+    addAgendaEvent,
+    toggleAgendaEvent,
+    deleteAgendaEvent,
     completeOnboarding,
     restoreAccountSession,
     linkSecureAccount,

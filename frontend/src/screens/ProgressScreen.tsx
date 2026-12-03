@@ -71,16 +71,16 @@ export default function ProgressScreen({ navigation }: any) {
           activeOpacity={0.88}
           onPress={() => {
             playSound('tap');
-            navigation?.navigate('Torneo');
+            navigation?.navigate('Agenda');
           }}
         >
           <View style={progressScreenStyles.tournamentBannerIcon}>
-            <Ionicons name="trophy" size={24} color="#D97706" />
+            <Ionicons name="calendar" size={24} color="#D97706" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={progressScreenStyles.tournamentBannerTitle}>Torneo Global de Estudio</Text>
+            <Text style={progressScreenStyles.tournamentBannerTitle}>Mi Agenda y Tareas</Text>
             <Text style={progressScreenStyles.tournamentBannerSub}>
-              Compara tus horas de foco y sube al podio semanal.
+              Programa tus exámenes, eventos y pendientes de estudio.
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
