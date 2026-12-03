@@ -11,7 +11,7 @@ type Props = {
 };
 
 export default function TimerRing({ progress, label, sublabel, size = 180 }: Props) {
-  const stroke = size >= 240 ? 15 : 12;
+  const stroke = size >= 240 ? 15 : size < 140 ? 10 : 12;
   const radius = Math.max(1, (size - stroke) / 2);
   const circumference = 2 * Math.PI * radius;
   const safeProgress = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
@@ -42,8 +42,24 @@ export default function TimerRing({ progress, label, sublabel, size = 180 }: Pro
         />
       </Svg>
       <View style={timerRingStyles.center}>
-        <Text style={[timerRingStyles.time, size >= 240 && timerRingStyles.largeTime]}>{label}</Text>
-        <Text style={[timerRingStyles.sub, size >= 240 && timerRingStyles.largeSub]}>{sublabel}</Text>
+        <Text
+          style={[
+            timerRingStyles.time,
+            size < 140 && timerRingStyles.smallTime,
+            size >= 240 && timerRingStyles.largeTime,
+          ]}
+        >
+          {label}
+        </Text>
+        <Text
+          style={[
+            timerRingStyles.sub,
+            size < 140 && timerRingStyles.smallSub,
+            size >= 240 && timerRingStyles.largeSub,
+          ]}
+        >
+          {sublabel}
+        </Text>
       </View>
     </View>
   );

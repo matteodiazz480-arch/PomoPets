@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Animated, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { playSound } from '../audio/sounds';
@@ -11,18 +11,13 @@ import PrimaryButton from '../components/PrimaryButton';
 import ProfileModal from '../components/ProfileModal';
 import RenameModal from '../components/RenameModal';
 import RewardModal from '../components/RewardModal';
-import SpeechBubble from '../components/SpeechBubble';
 import TimerRing from '../components/TimerRing';
 import TopBar from '../components/TopBar';
 import XPBar from '../components/XPBar';
 import { useGame } from '../context/GameContext';
-import { getPetPhrase } from '../data/petPhrases';
 import { getStageForLevel } from '../data/pets';
 import { getDurationChoices } from '../data/studyIntelligence';
 import { colors, habitatScreenStyles } from '../style';
-
-const PHRASE_REFRESH_MS = 5 * 60 * 1000;
-const FOCUS_BUCKET_MINUTES = 5;
 
 function formatTime(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)
@@ -104,13 +99,18 @@ export default function HabitatScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const desktop = width >= 900;
+  const compactMobile = !desktop && height < 740;
   const timerSize = desktop
     ? Math.min(width >= 1050 ? 280 : 220, height * 0.31)
-    : Math.max(108, Math.min(144, height * 0.165));
+    : compactMobile
+      ? Math.max(96, Math.min(112, height * 0.155))
+      : Math.max(114, Math.min(148, height * 0.17));
   const largeControls = width >= 1100;
   const petSize = desktop
     ? Math.min(440, height * 0.5, (width - 356) * 0.44)
-    : Math.max(148, Math.min(192, height * 0.22, width * 0.48));
+    : compactMobile
+      ? Math.max(128, Math.min(156, height * 0.21))
+      : Math.max(150, Math.min(198, height * 0.23, width * 0.48));
   const {
     state,
     level,
@@ -131,31 +131,11 @@ export default function HabitatScreen() {
   const [profileVisible, setProfileVisible] = useState(false);
   const [coinStoreVisible, setCoinStoreVisible] = useState(false);
   const [renameVisible, setRenameVisible] = useState(false);
-  const [phraseTick, setPhraseTick] = useState(0);
 
   const stage = getStageForLevel(level);
   const displayName = state.petName ?? stage.name;
   const totalSeconds = (phase === 'break' ? state.breakMinutes : state.pomodoroMinutes) * 60;
   const progress = totalSeconds > 0 ? 1 - secondsLeft / totalSeconds : 0;
-
-  const elapsedFocusMinutes = phase === 'focus' ? Math.floor((state.pomodoroMinutes * 60 - secondsLeft) / 60) : 0;
-  const focusBucket = Math.floor(elapsedFocusMinutes / FOCUS_BUCKET_MINUTES);
-
-  useEffect(() => {
-    const id = setInterval(() => setPhraseTick((t) => t + 1), PHRASE_REFRESH_MS);
-    return () => clearInterval(id);
-  }, []);
-
-  const phrase = useMemo(
-    () =>
-      getPetPhrase({
-        hour: new Date().getHours(),
-        streak: state.streak,
-        phase,
-        elapsedFocusMinutes: focusBucket * FOCUS_BUCKET_MINUTES,
-      }),
-    [phraseTick, state.streak, phase, focusBucket]
-  );
 
   const renderDashboardContent = () => (
     <>
@@ -167,9 +147,6 @@ export default function HabitatScreen() {
       )}
       <View style={[habitatScreenStyles.dashboard, desktop && habitatScreenStyles.desktopDashboard]}>
         <View style={[habitatScreenStyles.petSection, desktop && habitatScreenStyles.desktopPetSection]}>
-          <View style={habitatScreenStyles.bubbleWrap}>
-            <SpeechBubble text={phrase} large={desktop} />
-          </View>
           <View style={[habitatScreenStyles.petCharacter, desktop && habitatScreenStyles.desktopPetCharacter]}>
             <TouchableOpacity
               style={habitatScreenStyles.petNameRow}
@@ -199,7 +176,8 @@ export default function HabitatScreen() {
           style={[
             habitatScreenStyles.focusColumn,
             desktop && habitatScreenStyles.desktopFocusColumn,
-            { paddingBottom: desktop ? 40 : insets.bottom + 104 },
+            compactMobile && habitatScreenStyles.compactFocusColumn,
+            { paddingBottom: desktop ? 40 : insets.bottom + (compactMobile ? 88 : 98) },
           ]}
         >
           <View style={habitatScreenStyles.focusInner}>
@@ -324,7 +302,7 @@ export default function HabitatScreen() {
           {renderDashboardContent()}
         </ScrollView>
       ) : (
-        <View style={[habitatScreenStyles.root, { paddingTop: insets.top + 58 }]}>
+        <View style={[habitatScreenStyles.root, { paddingTop: insets.top + 62 }]}>
           {renderDashboardContent()}
         </View>
       )}

@@ -20,6 +20,18 @@ type Props = {
   equipped?: Partial<Record<AccessoryCategory, AccessoryId>>
 };
 
+function supportsWebmAlpha(): boolean {
+  if (Platform.OS !== 'web' || typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isIOS =
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (typeof navigator.platform === 'string' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) return false;
+  const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/i.test(ua);
+  if (isSafari) return false;
+  return true;
+}
+
 function sampleTrack(frames: [number, number, number, number][], floatFrame: number) {
   const n = frames.length;
   const wrapped = ((floatFrame % n) + n) % n;
@@ -78,7 +90,7 @@ export default function PetAvatar({
     setPosterReady(Platform.OS !== 'web');
   }, [webmUri, posterUri]);
 
-  const useWebVideo = Platform.OS === 'web' && Boolean(webmUri) && !videoFailed;
+  const useWebVideo = Platform.OS === 'web' && supportsWebmAlpha() && Boolean(webmUri) && !videoFailed;
   const track = activeAnimation ? PET_MOTION_TRACKS[resolvedStageId] : undefined;
 
   useEffect(() => {

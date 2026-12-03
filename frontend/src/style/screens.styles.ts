@@ -20,18 +20,18 @@ export const habitatScreenStyles = StyleSheet.create({
     marginBottom: 14,
   },
   desktopEyebrow: {
+    fontFamily: 'Nunito_800ExtraBold',
     color: colors.white,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 1.5,
     textShadowColor: 'rgba(0,0,0,0.28)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
   },
   desktopTitle: {
+    fontFamily: 'Nunito_800ExtraBold',
     color: colors.white,
     fontSize: 28,
-    fontWeight: '800',
     marginTop: 5,
     textShadowColor: 'rgba(0,0,0,0.28)',
     textShadowOffset: { width: 0, height: 2 },
@@ -67,10 +67,13 @@ export const habitatScreenStyles = StyleSheet.create({
     borderLeftWidth: 1,
     borderRightWidth: 1,
     borderColor: colors.border,
-    paddingTop: 10,
+    paddingTop: 18,
     paddingHorizontal: 18,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  compactFocusColumn: {
+    paddingTop: 14,
   },
   focusInner: {
     width: '100%',
@@ -136,8 +139,8 @@ export const habitatScreenStyles = StyleSheet.create({
     borderColor: 'rgba(240, 226, 208, 0.9)',
   },
   petName: {
+    fontFamily: 'Nunito_800ExtraBold',
     fontSize: 18,
-    fontWeight: '800',
     color: colors.textPrimary,
   },
   desktopPetName: {
@@ -184,8 +187,8 @@ export const habitatScreenStyles = StyleSheet.create({
     fontSize: 17,
   },
   phaseLabel: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 15,
     color: colors.textSecondary,
     marginBottom: 8,
   },
@@ -223,13 +226,13 @@ export const habitatScreenStyles = StyleSheet.create({
     elevation: 2,
   },
   durationLabel: {
+    fontFamily: 'Nunito_700Bold',
     color: colors.textSecondary,
     fontSize: 13,
-    fontWeight: '600',
   },
   durationLabelActive: {
+    fontFamily: 'Nunito_800ExtraBold',
     color: colors.white,
-    fontWeight: '800',
   },
   controlsRow: {
     flexDirection: 'row',
