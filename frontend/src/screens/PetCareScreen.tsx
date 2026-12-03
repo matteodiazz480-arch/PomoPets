@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
+  Animated,
+  PanResponder,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -9,6 +11,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { playSound } from '../audio/sounds';
 import { AccessoryPreview } from '../components/AccessoryOverlay';
 import FittedImageBackground from '../components/FittedImageBackground';
 import FoodChip from '../components/FoodChip';
@@ -45,19 +48,82 @@ export default function PetCareScreen() {
     unequipAccessory,
     setPetName,
   } = useGame();
-
-  const [activeTab, setActiveTab] = useState<CareTab>('feed');
   const [feedSignal, setFeedSignal] = useState(0);
   const [renameVisible, setRenameVisible] = useState(false);
+  const [activeTab, setActiveTab] = useState<CareTab>('feed');
+  const [sheetCollapsed, setSheetCollapsed] = useState(false);
+  const wardrobeScrollY = useRef(0);
+  const sheetTranslateY = useRef(new Animated.Value(0)).current;
+  const collapseOffset = Math.max(360, height * 0.58);
 
   const stage = getStageForLevel(level);
   const displayName = state.petName ?? stage.name;
   const ownedFoods = SHOP_FOODS.filter((f) => (state.inventory[f.id] ?? 0) > 0);
-  const ownedAccessoriesList = ACCESSORIES;
+  const ownedAccessoriesList = ACCESSORIES.filter((a) => (state.ownedAccessories ?? []).includes(a.id));
+
+  const animateSheet = (collapsed: boolean) => {
+    setSheetCollapsed(collapsed);
+    Animated.spring(sheetTranslateY, {
+      toValue: collapsed ? collapseOffset : 0,
+      friction: 8,
+      tension: 120,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const sheetPanResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gesture) => {
+          if (desktop) return false;
+          const isVertical = Math.abs(gesture.dy) > 10 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.1;
+          if (!isVertical) return false;
+          if (!sheetCollapsed && gesture.dy > 0) {
+            return activeTab !== 'wardrobe' || wardrobeScrollY.current <= 2;
+          }
+          return false;
+        },
+        onPanResponderMove: (_, gesture) => {
+          if (gesture.dy > 0) {
+            sheetTranslateY.setValue(gesture.dy);
+          }
+        },
+        onPanResponderRelease: (_, gesture) => {
+          if (gesture.dy > 55 || gesture.vy > 0.45) {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+            playSound('tap');
+            animateSheet(true);
+          } else {
+            animateSheet(false);
+          }
+        },
+        onPanResponderTerminate: () => {
+          animateSheet(false);
+        },
+      }),
+    [desktop, sheetCollapsed, activeTab, collapseOffset]
+  );
+
+  const collapsedPanResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gesture) => !desktop && gesture.dy < -10,
+        onPanResponderRelease: (_, gesture) => {
+          if (gesture.dy < -25 || gesture.vy < -0.3) {
+            playSound('tap');
+            animateSheet(false);
+          }
+        },
+      }),
+    [desktop]
+  );
 
   const handleFeed = (id: FoodId) => {
-    const fed = feedPet(id);
-    if (fed) setFeedSignal((s) => s + 1);
+    const ok = feedPet(id);
+    if (ok) {
+      setFeedSignal((s) => s + 1);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }
   };
 
   const toggleAccessory = (accId: AccessoryId) => {
@@ -102,14 +168,31 @@ export default function PetCareScreen() {
             </TouchableOpacity>
           </View>
 
-          <View
+          <Animated.View
+            {...(!desktop ? sheetPanResponder.panHandlers : {})}
+            pointerEvents={!desktop && sheetCollapsed ? 'none' : 'auto'}
             style={[
               petCareScreenStyles.sheet,
               desktop && petCareScreenStyles.desktopSheet,
               { paddingBottom: desktop ? 24 : insets.bottom + 92 },
+              !desktop && {
+                transform: [{ translateY: sheetTranslateY }],
+                opacity: sheetCollapsed ? 0 : 1,
+              },
             ]}
           >
-            {!desktop && <View style={petCareScreenStyles.sheetHandle} />}
+            {!desktop && (
+              <TouchableOpacity
+                style={petCareScreenStyles.sheetHandleHit}
+                activeOpacity={0.7}
+                onPress={() => {
+                  playSound('tap');
+                  animateSheet(true);
+                }}
+              >
+                <View style={[petCareScreenStyles.sheetHandle, { marginBottom: 4 }]} />
+              </TouchableOpacity>
+            )}
 
             <View style={petCareScreenStyles.statsRow}>
               <StatBar
@@ -195,6 +278,10 @@ export default function PetCareScreen() {
                 <ScrollView
                   horizontal={false}
                   showsVerticalScrollIndicator={false}
+                  scrollEventThrottle={16}
+                  onScroll={(e) => {
+                    wardrobeScrollY.current = e.nativeEvent.contentOffset.y;
+                  }}
                   contentContainerStyle={petCareScreenStyles.wardrobeContainer}
                 >
                   <Text style={petCareScreenStyles.wardrobeSubtitle}>
@@ -241,8 +328,29 @@ export default function PetCareScreen() {
                 </ScrollView>
               </View>
             )}
-          </View>
+          </Animated.View>
         </View>
+
+        {!desktop && sheetCollapsed && (
+          <View
+            {...collapsedPanResponder.panHandlers}
+            style={[petCareScreenStyles.collapsedSheetBar, { bottom: insets.bottom + 88 }]}
+          >
+            <TouchableOpacity
+              style={{ alignItems: 'center', width: '100%' }}
+              activeOpacity={0.8}
+              onPress={() => {
+                playSound('tap');
+                animateSheet(false);
+              }}
+            >
+              <View style={[petCareScreenStyles.sheetHandle, { marginBottom: 4 }]} />
+              <Text style={petCareScreenStyles.collapsedSheetText}>
+                Abrir {activeTab === 'wardrobe' ? 'Ropero' : 'Comida'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
       <RenameModal

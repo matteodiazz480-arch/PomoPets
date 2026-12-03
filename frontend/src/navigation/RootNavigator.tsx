@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
@@ -13,9 +14,11 @@ import PcNotAvailableScreen from '../screens/PcNotAvailableScreen';
 import PetCareScreen from '../screens/PetCareScreen';
 import ProgressScreen from '../screens/ProgressScreen';
 import ShopScreen from '../screens/ShopScreen';
+import TournamentScreen from '../screens/TournamentScreen';
 import { colors, rootNavigatorStyles } from '../style';
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -211,7 +214,12 @@ export default function RootNavigator() {
           },
         }}
       >
-        <AppTabs desktop={desktop} />
+        <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+          <Stack.Screen name="MainTabs">
+            {() => <AppTabs desktop={desktop} />}
+          </Stack.Screen>
+          <Stack.Screen name="Torneo" component={TournamentScreen} />
+        </Stack.Navigator>
       </NavigationContainer>
     </View>
   );

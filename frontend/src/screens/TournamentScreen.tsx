@@ -98,7 +98,7 @@ function RankBadge({ rank }: { rank: number }) {
   );
 }
 
-export default function TournamentScreen() {
+export default function TournamentScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const width = useWindowDimensions().width;
   const desktop = width >= 900;
@@ -175,8 +175,32 @@ export default function TournamentScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={tournamentScreenStyles.header}>
-          <Text style={tournamentScreenStyles.title}>Tabla de Clasificación</Text>
-          <Text style={tournamentScreenStyles.subtitle}>Ranking semanal de estudiantes en tiempo real</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%' }}>
+            <TouchableOpacity
+              onPress={() => {
+                playSound('tap');
+                navigation?.goBack();
+              }}
+              activeOpacity={0.8}
+              accessibilityLabel="Volver"
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                backgroundColor: colors.card,
+                borderWidth: 1.5,
+                borderColor: colors.border,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
+            </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <Text style={tournamentScreenStyles.title}>Tabla de Clasificación</Text>
+              <Text style={tournamentScreenStyles.subtitle}>Ranking semanal de estudiantes en tiempo real</Text>
+            </View>
+          </View>
         </View>
 
         <View style={tournamentScreenStyles.seasonCard}>
