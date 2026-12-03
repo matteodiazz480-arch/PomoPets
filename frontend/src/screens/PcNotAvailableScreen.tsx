@@ -2,9 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Image, Text, View } from 'react-native';
 import PrimaryButton from '../components/PrimaryButton';
+import { PET_POSES } from '../data/petPoses';
 import { colors, pcNotAvailableScreenStyles } from '../style';
 
-const PET_IMAGE = require('../../Pets/Pet1-1.png');
+const PET_IMAGE = PET_POSES.wave;
 
 type Props = {
   onBypass: () => void;

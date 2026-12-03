@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#EAF6FF",
+    "backgroundColor": "#5C9FE0",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.pomopets.app",
@@ -30,6 +30,8 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "name": "PomoPets",
+      "shortName": "PomoPets",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [

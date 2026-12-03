@@ -21,12 +21,7 @@ const VOLUME: Partial<Record<SoundName, number>> = {
   alarm: 0.75,
 };
 
-(Object.keys(SOURCES) as SoundName[]).forEach((name) => {
-  try {
-    preload(SOURCES[name]);
-  } catch {}
-});
-
+let preloaded = false;
 const MIN_INTERVAL_MS = 60;
 const lastPlayedAt: Partial<Record<SoundName, number>> = {};
 
@@ -34,6 +29,17 @@ export async function initAudio() {
   try {
     await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: false });
   } catch {}
+
+  if (!preloaded) {
+    preloaded = true;
+    setTimeout(() => {
+      (Object.keys(SOURCES) as SoundName[]).forEach((name) => {
+        try {
+          preload(SOURCES[name]);
+        } catch {}
+      });
+    }, 1200);
+  }
 }
 
 export function playSound(name: SoundName) {

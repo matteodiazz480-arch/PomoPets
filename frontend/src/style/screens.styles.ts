@@ -177,55 +177,67 @@ export const habitatScreenStyles = StyleSheet.create({
   resetWrap: {
     marginLeft: 4,
   },
+  planPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#EEF7FF',
+    borderWidth: 1.5,
+    borderColor: '#C5E2FF',
+    borderRadius: 14,
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    marginBottom: 10,
+  },
+  planPillText: {
+    fontFamily: 'Nunito_700Bold',
+    fontSize: 11.5,
+    color: colors.secondaryDark,
+  },
+  recommendedDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: colors.secondaryDark,
+    marginTop: 2,
+  },
+  recommendedDotActive: {
+    backgroundColor: colors.white,
+  },
 });
 
 export const loadScreenStyles = StyleSheet.create({
   root: {
     flex: 1,
-    justifyContent: 'flex-end',
+    backgroundColor: colors.secondaryDark,
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  scrim: {
-    ...StyleSheet.absoluteFill,
+  centerWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mascot: {
+    width: 176,
+    height: 176,
+  },
+  desktopMascot: {
+    width: 210,
+    height: 210,
   },
   bottomArea: {
     paddingHorizontal: 32,
     alignItems: 'center',
   },
-  desktopBottomArea: {
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-  },
   brand: {
-    fontSize: 26,
-    fontWeight: '800',
+    fontFamily: 'Nunito_800ExtraBold',
+    fontSize: 34,
+    letterSpacing: -0.6,
     color: colors.white,
-    marginBottom: 18,
-    textShadowColor: 'rgba(0,0,0,0.25)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 6,
   },
   desktopBrand: {
-    fontSize: 34,
-  },
-  track: {
-    width: '100%',
-    height: 10,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.35)',
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: 6,
-    backgroundColor: colors.white,
-  },
-  hint: {
-    marginTop: 12,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.white,
-    opacity: 0.9,
+    fontSize: 40,
   },
 });
 
@@ -268,8 +280,8 @@ export const pcNotAvailableScreenStyles = StyleSheet.create({
     overflow: 'hidden',
   },
   petImage: {
-    width: 250,
-    height: 136,
+    width: 122,
+    height: 122,
   },
   badge: {
     flexDirection: 'row',

@@ -199,6 +199,9 @@ export default function RootNavigator() {
         </View>
       )}
       <NavigationContainer
+        documentTitle={{
+          formatter: () => 'PomoPets',
+        }}
         theme={{
           ...DefaultTheme,
           colors: {

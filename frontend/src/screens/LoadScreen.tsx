@@ -1,64 +1,107 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Text, View, useWindowDimensions } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { Animated, Easing, Image, Platform, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FittedImageBackground from '../components/FittedImageBackground';
-import { colors, loadScreenStyles } from '../style';
+import { EVOLUTION_STAGES } from '../data/pets';
+import { PET_POSES } from '../data/petPoses';
+import { loadScreenStyles } from '../style';
+import { preloadWebAsset, resolveAssetUri } from '../utils/assetUri';
 
-const LOAD_IMAGE = require('../../Pets/LoadScreen.jpg');
-const LOAD_DURATION = 2600;
+const LOAD_DURATION = 750;
+const HABITAT_BG = require('../../Pets/Background.png');
 
 type Props = {
+  ready: boolean;
   onFinish: () => void;
 };
 
-export default function LoadScreen({ onFinish }: Props) {
+export default function LoadScreen({ ready, onFinish }: Props) {
   const insets = useSafeAreaInsets();
   const desktop = useWindowDimensions().width >= 900;
-  const progress = useRef(new Animated.Value(0)).current;
+  const pop = useRef(new Animated.Value(0.94)).current;
+  const fade = useRef(new Animated.Value(0)).current;
+  const minTimeDoneRef = useRef(false);
+  const finishedRef = useRef(false);
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
+
+  const splashUri = useMemo(
+    () => (Platform.OS === 'web' ? resolveAssetUri(PET_POSES.splash) : null),
+    []
+  );
 
   useEffect(() => {
-    const anim = Animated.timing(progress, {
-      toValue: 1,
-      duration: LOAD_DURATION,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    });
-    anim.start(({ finished }) => {
-      if (finished) onFinish();
-    });
-    return () => anim.stop();
-  }, [onFinish, progress]);
+    preloadWebAsset(PET_POSES.splash, 'image');
+    preloadWebAsset(PET_POSES.wave, 'image');
+    preloadWebAsset(PET_POSES.curious, 'image');
+    preloadWebAsset(EVOLUTION_STAGES[0].eyesOpen, 'image');
+    preloadWebAsset(EVOLUTION_STAGES[0].videoWebm, 'video');
+    preloadWebAsset(HABITAT_BG, 'image');
 
-  const width = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+    Animated.parallel([
+      Animated.timing(fade, {
+        toValue: 1,
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.spring(pop, {
+        toValue: 1,
+        friction: 7,
+        tension: 130,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    const timer = setTimeout(() => {
+      minTimeDoneRef.current = true;
+      if (readyRef.current && !finishedRef.current) {
+        finishedRef.current = true;
+        onFinish();
+      }
+    }, LOAD_DURATION);
+
+    return () => clearTimeout(timer);
+  }, [fade, onFinish, pop]);
+
+  useEffect(() => {
+    if (ready && minTimeDoneRef.current && !finishedRef.current) {
+      finishedRef.current = true;
+      onFinish();
+    }
+  }, [ready, onFinish]);
+
+  const iconSide = desktop ? 210 : 176;
 
   return (
-    <FittedImageBackground
-      source={LOAD_IMAGE}
-      aspectRatio={1536 / 2752}
-      backgroundColor={colors.appBg}
-      coverOnDesktop
-    >
-      <View style={loadScreenStyles.root}>
-        <LinearGradient
-          colors={['rgba(20,24,46,0)', 'rgba(20,24,46,0.15)', 'rgba(20,24,46,0.72)']}
-          locations={[0, 0.55, 1]}
-          style={loadScreenStyles.scrim}
-        />
-        <View
-          style={[
-            loadScreenStyles.bottomArea,
-            desktop && loadScreenStyles.desktopBottomArea,
-            { paddingBottom: insets.bottom + 48 },
-          ]}
-        >
-          <Text style={[loadScreenStyles.brand, desktop && loadScreenStyles.desktopBrand]}>PomoPets</Text>
-          <View style={loadScreenStyles.track}>
-            <Animated.View style={[loadScreenStyles.fill, { width }]} />
-          </View>
-          <Text style={loadScreenStyles.hint}>Preparando tu hábitat…</Text>
-        </View>
+    <View style={[loadScreenStyles.root, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 42 }]}>
+      <StatusBar style="light" />
+      <View />
+      <Animated.View style={[loadScreenStyles.centerWrap, { opacity: fade, transform: [{ scale: pop }] }]}>
+        {Platform.OS === 'web' && splashUri ? (
+          React.createElement('img', {
+            src: splashUri,
+            alt: 'PomoPets',
+            loading: 'eager',
+            decoding: 'sync',
+            style: {
+              width: iconSide,
+              height: iconSide,
+              objectFit: 'contain',
+              display: 'block',
+            },
+          })
+        ) : (
+          <Image
+            source={PET_POSES.splash}
+            style={[loadScreenStyles.mascot, desktop && loadScreenStyles.desktopMascot]}
+            resizeMode="contain"
+          />
+        )}
+      </Animated.View>
+      <View style={loadScreenStyles.bottomArea}>
+        <Text style={[loadScreenStyles.brand, desktop && loadScreenStyles.desktopBrand]}>PomoPets</Text>
       </View>
-    </FittedImageBackground>
+    </View>
   );
 }

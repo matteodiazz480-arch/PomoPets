@@ -8,6 +8,13 @@ export const accessoryOverlayStyles = StyleSheet.create({
     left: 0,
     zIndex: 20,
   },
+  previewWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  svg: {
+    overflow: 'visible',
+  },
 });
 
 export const confettiEffectStyles = StyleSheet.create({

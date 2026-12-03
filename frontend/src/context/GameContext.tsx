@@ -12,6 +12,7 @@ import {
   XP_PER_MINUTE,
   XP_SESSION_BONUS,
 } from '../data/progression';
+import type { StudyPlan } from '../data/studyIntelligence';
 import {
   cancelCareReminder,
   cancelNotification,
@@ -20,7 +21,14 @@ import {
   scheduleTimerNotification,
   showTimerProgressNotification,
 } from '../notifications/notifications';
-import { syncPlayerScore, type TournamentPlayer } from '../services/firebase';
+import {
+  sanitizeDisplayName,
+  saveCloudUserState,
+  signOutSecureAccount,
+  syncPlayerScore,
+  type SecureAuthUser,
+  type TournamentPlayer,
+} from '../services/firebase';
 
 const STORAGE_KEY = 'pomopets:v1';
 const MAX_STAT = 100;
@@ -37,6 +45,9 @@ export type Task = {
 type GameState = {
   playerId: string;
   playerName: string;
+  accountEmail: string | null;
+  onboardingCompleted: boolean;
+  studyPlan: StudyPlan | null;
   photoUrl: string | null;
   petName: string | null;
   tasks: Task[];
@@ -67,6 +78,9 @@ type GameState = {
 const DEFAULT_STATE: GameState = {
   playerId: '',
   playerName: '',
+  accountEmail: null,
+  onboardingCompleted: false,
+  studyPlan: null,
   photoUrl: null,
   petName: null,
   tasks: [],
@@ -152,6 +166,18 @@ type GameContextValue = {
   addTask: (text: string) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
+  completeOnboarding: (params: {
+    plan: StudyPlan;
+    playerName?: string;
+    authUser?: SecureAuthUser;
+  }) => void;
+  restoreAccountSession: (params: {
+    user: SecureAuthUser;
+    cloudState?: Record<string, any> | null;
+  }) => void;
+  linkSecureAccount: (user: SecureAuthUser) => void;
+  reopenOnboarding: () => void;
+  logoutAccount: () => Promise<void>;
 };
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -308,7 +334,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       try {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = { ...DEFAULT_STATE, ...JSON.parse(raw) } as GameState;
+          const rawObj = JSON.parse(raw);
+          const parsed = { ...DEFAULT_STATE, ...rawObj } as GameState;
           if (!parsed.playerId) {
             parsed.playerId = 'player_' + Math.random().toString(36).substring(2, 10);
           }
@@ -318,6 +345,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           if (parsed.photoUrl && parsed.photoUrl.length > 80000) {
             parsed.photoUrl = null;
           }
+          if (rawObj.onboardingCompleted === undefined) {
+            parsed.onboardingCompleted = Boolean(
+              parsed.totalXp > 0 ||
+                parsed.minutesStudiedTotal > 0 ||
+                (parsed.playerName && parsed.playerName.trim().length > 0)
+            );
+          }
           parsed.ownedAccessories = Array.from(new Set([...(parsed.ownedAccessories ?? []), ...ALL_ACCESSORY_IDS]));
           setState(parsed);
           resyncTimer(parsed);
@@ -326,6 +360,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             ...prev,
             playerId: 'player_' + Math.random().toString(36).substring(2, 10),
             playerName: '',
+            onboardingCompleted: false,
           }));
         }
       } finally {
@@ -335,13 +370,19 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, [resyncTimer]);
 
   useEffect(() => {
-    if (!loaded || !state.playerId) return;
+    if (!loaded || !state.playerId || !state.onboardingCompleted) return;
     syncPlayerScore(buildPlayerPayload(state)).catch(() => {});
-  }, [loaded, state.playerId]);
+  }, [loaded, state.playerId, state.onboardingCompleted]);
 
   useEffect(() => {
     if (!loaded) return;
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
+    if (state.accountEmail && state.playerId) {
+      const timer = setTimeout(() => {
+        saveCloudUserState(state.playerId, state).catch(() => {});
+      }, 900);
+      return () => clearTimeout(timer);
+    }
   }, [state, loaded]);
 
   useEffect(() => {
@@ -689,6 +730,121 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, tasks: prev.tasks.filter((t) => t.id !== id) }));
   }, []);
 
+  const completeOnboarding = useCallback(
+    (params: { plan: StudyPlan; playerName?: string; authUser?: SecureAuthUser }) => {
+      const { plan, playerName, authUser } = params;
+      setIsRunning(false);
+      setPhase('idle');
+      setSecondsLeft(plan.pomodoroMinutes * 60);
+
+      setState((prev) => {
+        const cleanName = sanitizeDisplayName(playerName || authUser?.displayName || prev.playerName || '');
+        const starterTasks: Task[] =
+          prev.tasks.length > 0
+            ? prev.tasks
+            : plan.starterTasks.map((text, idx) => ({
+                id: `starter_${Date.now()}_${idx}`,
+                text,
+                done: false,
+              }));
+
+        const nextState: GameState = {
+          ...prev,
+          playerId: authUser?.uid || prev.playerId || 'player_' + Math.random().toString(36).substring(2, 10),
+          playerName: cleanName,
+          accountEmail: authUser?.email || prev.accountEmail,
+          onboardingCompleted: true,
+          studyPlan: plan,
+          pomodoroMinutes: plan.pomodoroMinutes,
+          breakMinutes: plan.breakMinutes,
+          timerPhase: 'idle',
+          timerRunning: false,
+          timerEndAt: null,
+          timerSecondsSnapshot: plan.pomodoroMinutes * 60,
+          tasks: starterTasks,
+        };
+
+        if (authUser?.uid) {
+          saveCloudUserState(authUser.uid, nextState).catch(() => {});
+        }
+        syncPlayerScore(buildPlayerPayload(nextState)).catch(() => {});
+        return nextState;
+      });
+    },
+    []
+  );
+
+  const restoreAccountSession = useCallback(
+    (params: { user: SecureAuthUser; cloudState?: Record<string, any> | null }) => {
+      const { user, cloudState } = params;
+      setIsRunning(false);
+      setPhase('idle');
+      setState((prev) => {
+        const merged: GameState = {
+          ...prev,
+          ...(cloudState || {}),
+          playerId: user.uid,
+          playerName: sanitizeDisplayName(cloudState?.playerName || user.displayName || prev.playerName || 'Jugador'),
+          accountEmail: user.email,
+          onboardingCompleted: true,
+          ownedAccessories: Array.from(
+            new Set([...(cloudState?.ownedAccessories ?? prev.ownedAccessories ?? []), ...ALL_ACCESSORY_IDS])
+          ),
+          timerPhase: 'idle',
+          timerRunning: false,
+          timerEndAt: null,
+        };
+        merged.timerSecondsSnapshot = (merged.pomodoroMinutes || 25) * 60;
+        setSecondsLeft(merged.timerSecondsSnapshot);
+        syncPlayerScore(buildPlayerPayload(merged)).catch(() => {});
+        return merged;
+      });
+    },
+    []
+  );
+
+  const linkSecureAccount = useCallback((user: SecureAuthUser) => {
+    setState((prev) => {
+      const updated: GameState = {
+        ...prev,
+        playerId: user.uid,
+        playerName: sanitizeDisplayName(user.displayName || prev.playerName || 'Jugador'),
+        accountEmail: user.email,
+      };
+      saveCloudUserState(user.uid, updated).catch(() => {});
+      syncPlayerScore(buildPlayerPayload(updated)).catch(() => {});
+      return updated;
+    });
+  }, []);
+
+  const reopenOnboarding = useCallback(() => {
+    clearInterval_();
+    setIsRunning(false);
+    setPhase('idle');
+    setState((prev) => ({
+      ...prev,
+      onboardingCompleted: false,
+      timerPhase: 'idle',
+      timerRunning: false,
+      timerEndAt: null,
+    }));
+  }, [clearInterval_]);
+
+  const logoutAccount = useCallback(async () => {
+    clearInterval_();
+    setIsRunning(false);
+    setPhase('idle');
+    await signOutSecureAccount();
+    const freshId = 'player_' + Math.random().toString(36).substring(2, 10);
+    const resetState: GameState = {
+      ...DEFAULT_STATE,
+      playerId: freshId,
+      onboardingCompleted: false,
+    };
+    setSecondsLeft(resetState.pomodoroMinutes * 60);
+    setState(resetState);
+  }, [clearInterval_]);
+
   const { level, xpIntoLevel, xpToNext } = useMemo(() => levelFromTotalXp(state.totalXp), [state.totalXp]);
 
   const value: GameContextValue = {
@@ -722,6 +878,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     addTask,
     toggleTask,
     deleteTask,
+    completeOnboarding,
+    restoreAccountSession,
+    linkSecureAccount,
+    reopenOnboarding,
+    logoutAccount,
   };
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

@@ -4,3 +4,4 @@ export * from './modals.styles';
 export * from './components.styles';
 export * from './screens.styles';
 export * from './navigation.styles';
+export * from './onboarding.styles';

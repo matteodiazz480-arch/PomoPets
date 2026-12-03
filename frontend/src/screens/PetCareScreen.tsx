@@ -87,9 +87,11 @@ export default function PetCareScreen() {
         <View style={[petCareScreenStyles.desktopLayout, desktop && petCareScreenStyles.desktopLayoutWide]}>
           <View style={[petCareScreenStyles.stageArea, desktop ? petCareScreenStyles.desktopStageAreaShift : petCareScreenStyles.mobileStageAreaShift]}>
             <PetAvatar
+              stageId={stage.id}
               eyesOpen={stage.eyesOpen}
               eyesClosed={stage.eyesClosed}
               animation={stage.animation}
+              videoWebm={stage.videoWebm}
               size={petSize}
               feedSignal={feedSignal}
               equipped={state.equippedAccessories}

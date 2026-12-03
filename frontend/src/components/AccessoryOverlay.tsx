@@ -2,11 +2,13 @@ import React from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 import type { AccessoryCategory, AccessoryId } from '../data/accessories';
+import { PET_MOTION_TRACKS } from '../data/petMotionTracks';
 import { accessoryOverlayStyles } from '../style';
 
 type Props = {
   equipped: Partial<Record<AccessoryCategory, AccessoryId>>;
   size: number;
+  stageId?: number;
 };
 
 function AccessoryDefs() {
@@ -100,51 +102,51 @@ function renderAccessoryShape(id: AccessoryId) {
             d="M -9,-1 Q 0,-6 9,-1"
             fill="none"
             stroke="#262B44"
-            strokeWidth="2.8"
+            strokeWidth="3"
             strokeLinecap="round"
           />
-          <Path d="M -39,0 L -45,-3" stroke="#262B44" strokeWidth="2.8" strokeLinecap="round" />
-          <Path d="M 39,0 L 45,-3" stroke="#262B44" strokeWidth="2.8" strokeLinecap="round" />
+          <Path d="M -44,0 L -51,-3" stroke="#262B44" strokeWidth="3" strokeLinecap="round" />
+          <Path d="M 44,0 L 51,-3" stroke="#262B44" strokeWidth="3" strokeLinecap="round" />
 
           <Circle
-            cx="-24"
+            cx="-26.5"
             cy="0"
-            r="15"
+            r="17.8"
             fill="url(#glassReflectionGrad)"
             stroke="#262B44"
-            strokeWidth="3"
+            strokeWidth="3.1"
           />
           <Path
-            d="M -31,-8 L -21,-2"
+            d="M -35,-9 L -23,-2"
             stroke="#FFFFFF"
-            strokeWidth="2.2"
+            strokeWidth="2.4"
             strokeLinecap="round"
             opacity="0.92"
           />
-          <Circle cx="-16" cy="7" r="1.4" fill="#FFFFFF" opacity="0.85" />
+          <Circle cx="-17" cy="8" r="1.5" fill="#FFFFFF" opacity="0.85" />
 
           <Circle
-            cx="24"
+            cx="26.5"
             cy="0"
-            r="15"
+            r="17.8"
             fill="url(#glassReflectionGrad)"
             stroke="#262B44"
-            strokeWidth="3"
+            strokeWidth="3.1"
           />
           <Path
-            d="M 17,-8 L 27,-2"
+            d="M 18,-9 L 30,-2"
             stroke="#FFFFFF"
-            strokeWidth="2.2"
+            strokeWidth="2.4"
             strokeLinecap="round"
             opacity="0.92"
           />
-          <Circle cx="32" cy="7" r="1.4" fill="#FFFFFF" opacity="0.85" />
+          <Circle cx="35" cy="8" r="1.5" fill="#FFFFFF" opacity="0.85" />
         </G>
       );
 
     case 'glasses_cool':
       return (
-        <G>
+        <G transform="scale(1.13)">
           <Path
             d="M -38,-6 L -9,-6 C -7,2 -8,12 -24,13 C -38,13 -40,4 -38,-6 Z"
             fill="url(#sunglassLensGrad)"
@@ -216,7 +218,7 @@ function renderAccessoryShape(id: AccessoryId) {
       return (
         <G>
           <Path
-            d="M -32,-4 C -12,8 12,8 32,-4 C 38,4 30,13 18,15 C 0,17 -18,15 -34,6 Z"
+            d="M -34,-4 C -12,8 12,8 34,-4 C 40,4 32,13 19,15 C 0,17 -19,15 -36,6 Z"
             fill="url(#scarfGrad)"
             stroke="#262B44"
             strokeWidth="2.8"
@@ -240,8 +242,8 @@ function renderAccessoryShape(id: AccessoryId) {
 
 export function AccessoryPreview({ id, size = 56 }: { id: AccessoryId; size?: number }) {
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} viewBox="-52 -46 104 92">
+    <View style={[accessoryOverlayStyles.previewWrap, { width: size, height: size }]}>
+      <Svg width={size} height={size} viewBox="-56 -48 112 96">
         <AccessoryDefs />
         {renderAccessoryShape(id)}
       </Svg>
@@ -249,40 +251,46 @@ export function AccessoryPreview({ id, size = 56 }: { id: AccessoryId; size?: nu
   );
 }
 
-export default function AccessoryOverlay({ equipped, size }: Props) {
+export default function AccessoryOverlay({ equipped, size, stageId = 1 }: Props) {
   const hasHead = !!equipped.head;
   const hasFace = !!equipped.face;
   const hasNeck = !!equipped.neck;
 
   if (!hasHead && !hasFace && !hasNeck) return null;
 
+  const cfg = PET_MOTION_TRACKS[stageId] ?? PET_MOTION_TRACKS[1];
+  const [hx, hy] = cfg.headAnchor;
+  const [flx, fly] = cfg.flowerAnchor;
+  const [fx, fy] = cfg.faceAnchor;
+  const [nx, ny] = cfg.neckAnchor;
+
   return (
     <View pointerEvents="none" style={[accessoryOverlayStyles.container, { width: size, height: size }]}>
-      <Svg width={size} height={size} viewBox="0 0 220 220" style={{ overflow: 'visible' }}>
+      <Svg width={size} height={size} viewBox="0 0 220 220" style={accessoryOverlayStyles.svg}>
         <AccessoryDefs />
 
         {equipped.head === 'crown_gold' && (
-          <G transform="translate(110, 34)">{renderAccessoryShape('crown_gold')}</G>
+          <G transform={`translate(${hx}, ${hy})`}>{renderAccessoryShape('crown_gold')}</G>
         )}
         {equipped.head === 'hat_party' && (
-          <G transform="translate(110, 36)">{renderAccessoryShape('hat_party')}</G>
+          <G transform={`translate(${hx}, ${hy + 2})`}>{renderAccessoryShape('hat_party')}</G>
         )}
         {equipped.head === 'flower_pin' && (
-          <G transform="translate(76, 48)">{renderAccessoryShape('flower_pin')}</G>
+          <G transform={`translate(${flx}, ${fly})`}>{renderAccessoryShape('flower_pin')}</G>
         )}
 
         {equipped.face === 'glasses_round' && (
-          <G transform="translate(110, 84)">{renderAccessoryShape('glasses_round')}</G>
+          <G transform={`translate(${fx}, ${fy})`}>{renderAccessoryShape('glasses_round')}</G>
         )}
         {equipped.face === 'glasses_cool' && (
-          <G transform="translate(110, 84)">{renderAccessoryShape('glasses_cool')}</G>
+          <G transform={`translate(${fx}, ${fy})`}>{renderAccessoryShape('glasses_cool')}</G>
         )}
 
         {equipped.neck === 'bowtie_red' && (
-          <G transform="translate(110, 124)">{renderAccessoryShape('bowtie_red')}</G>
+          <G transform={`translate(${nx}, ${ny})`}>{renderAccessoryShape('bowtie_red')}</G>
         )}
         {equipped.neck === 'scarf_cozy' && (
-          <G transform="translate(110, 122)">{renderAccessoryShape('scarf_cozy')}</G>
+          <G transform={`translate(${nx}, ${ny - 2})`}>{renderAccessoryShape('scarf_cozy')}</G>
         )}
       </Svg>
     </View>

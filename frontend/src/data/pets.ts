@@ -6,6 +6,7 @@ export type EvolutionStage = {
   eyesOpen: any;
   eyesClosed: any;
   animation?: any;
+  videoWebm?: any;
 };
 
 export const EVOLUTION_STAGES: EvolutionStage[] = [
@@ -17,6 +18,7 @@ export const EVOLUTION_STAGES: EvolutionStage[] = [
     eyesOpen: require('../../Pets/Pet1-1.png'),
     eyesClosed: require('../../Pets/Pet1-2.png'),
     animation: require('../../assets/pet/pet_animation.webp'),
+    videoWebm: require('../../assets/pet/pet_animation.webm'),
   },
   {
     id: 2,
@@ -25,6 +27,8 @@ export const EVOLUTION_STAGES: EvolutionStage[] = [
     minLevel: 5,
     eyesOpen: require('../../Pets/Pet2-1.png'),
     eyesClosed: require('../../Pets/Pet2-2.png'),
+    animation: require('../../assets/pet/pet2_animation.webp'),
+    videoWebm: require('../../assets/pet/pet2_animation.webm'),
   },
   {
     id: 3,
@@ -33,6 +37,8 @@ export const EVOLUTION_STAGES: EvolutionStage[] = [
     minLevel: 10,
     eyesOpen: require('../../Pets/Pet3-1.png'),
     eyesClosed: require('../../Pets/Pet3-2.png'),
+    animation: require('../../assets/pet/pet3_animation.webp'),
+    videoWebm: require('../../assets/pet/pet3_animation.webm'),
   },
   {
     id: 4,

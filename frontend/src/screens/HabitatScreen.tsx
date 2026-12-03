@@ -19,6 +19,7 @@ import XPBar from '../components/XPBar';
 import { useGame } from '../context/GameContext';
 import { getPetPhrase } from '../data/petPhrases';
 import { getStageForLevel } from '../data/pets';
+import { getDurationChoices } from '../data/studyIntelligence';
 import { colors, habitatScreenStyles } from '../style';
 
 const PHRASE_REFRESH_MS = 5 * 60 * 1000;
@@ -34,16 +35,16 @@ function formatTime(totalSeconds: number): string {
   return `${m}:${s}`;
 }
 
-const DURATIONS = [15, 25, 45];
-
 function DurationButton({
   minutes,
   active,
+  recommended,
   desktop,
   onSelect,
 }: {
   minutes: number;
   active: boolean;
+  recommended: boolean;
   desktop: boolean;
   onSelect: () => void;
 }) {
@@ -87,6 +88,14 @@ function DurationButton({
         >
           {minutes} min
         </Text>
+        {recommended && (
+          <View
+            style={[
+              habitatScreenStyles.recommendedDot,
+              active && habitatScreenStyles.recommendedDotActive,
+            ]}
+          />
+        )}
       </Animated.View>
     </TouchableOpacity>
   );
@@ -200,7 +209,14 @@ export default function HabitatScreen() {
                 </Text>
                 <Ionicons name="pencil" size={14} color={colors.textSecondary} style={habitatScreenStyles.petNameIcon} />
               </TouchableOpacity>
-              <PetAvatar eyesOpen={stage.eyesOpen} eyesClosed={stage.eyesClosed} animation={stage.animation} size={petSize} />
+              <PetAvatar
+                stageId={stage.id}
+                eyesOpen={stage.eyesOpen}
+                eyesClosed={stage.eyesClosed}
+                animation={stage.animation}
+                videoWebm={stage.videoWebm}
+                size={petSize}
+              />
             </View>
             <View style={habitatScreenStyles.xpBarWrap}>
               <XPBar level={level} xpIntoLevel={xpIntoLevel} xpToNext={xpToNext} large={desktop} />
@@ -209,6 +225,15 @@ export default function HabitatScreen() {
 
           <View style={[habitatScreenStyles.focusColumn, desktop && habitatScreenStyles.desktopFocusColumn]}>
             <View style={[habitatScreenStyles.card, desktop && habitatScreenStyles.desktopCard]}>
+              {state.studyPlan && (
+                <View style={habitatScreenStyles.planPill}>
+                  <Ionicons name="sparkles" size={13} color={colors.secondaryDark} />
+                  <Text style={habitatScreenStyles.planPillText}>
+                    Meta hoy: {state.minutesStudiedToday}/{state.studyPlan.dailyGoalMinutes} min · Descanso {state.breakMinutes}m
+                  </Text>
+                </View>
+              )}
+
               <Text style={[habitatScreenStyles.phaseLabel, desktop && habitatScreenStyles.desktopPhaseLabel]}>
                 {phase === 'idle' && 'Listo para estudiar'}
                 {phase === 'focus' && 'Enfoque en curso'}
@@ -224,11 +249,12 @@ export default function HabitatScreen() {
 
               {phase === 'idle' && (
                 <View style={habitatScreenStyles.durationsRow}>
-                  {DURATIONS.map((d) => (
+                  {getDurationChoices(state.studyPlan?.pomodoroMinutes).map((d) => (
                     <DurationButton
                       key={d}
                       minutes={d}
                       active={state.pomodoroMinutes === d}
+                      recommended={state.studyPlan?.pomodoroMinutes === d}
                       desktop={desktop}
                       onSelect={() => {
                         if (state.pomodoroMinutes === d) return;

@@ -117,7 +117,6 @@ export default function ProgressScreen({ navigation }: any) {
               const unlocked = level >= stage.minLevel;
               const isCurrent = stage.id === currentStage.id;
               const frameSize = desktop ? 74 : 60;
-              const spriteWidth = frameSize * (677 / 369);
               return (
                 <View
                   key={stage.id}
@@ -139,9 +138,9 @@ export default function ProgressScreen({ navigation }: any) {
                       style={[
                         progressScreenStyles.stageSprite,
                         {
-                          width: spriteWidth,
+                          width: frameSize,
                           height: frameSize,
-                          left: (frameSize - spriteWidth) / 2,
+                          left: 0,
                         },
                       ]}
                       resizeMode="contain"

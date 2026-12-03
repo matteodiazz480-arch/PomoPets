@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Text, View } from 'react-native';
-import { colors, rewardModalStyles } from '../style';
+import { Image, Text, View } from 'react-native';
+import { PET_POSES } from '../data/petPoses';
+import { rewardModalStyles } from '../style';
 import BlurredModal from './BlurredModal';
 import CoinIcon from './CoinIcon';
 import ConfettiEffect from './ConfettiEffect';
@@ -24,13 +25,13 @@ export default function RewardModal({ visible, xp, coins, onClose }: Props) {
     >
       <View style={rewardModalStyles.card}>
         <View style={rewardModalStyles.trophyIconWrap}>
-          <Ionicons name="trophy" size={38} color={colors.coin} />
+          <Image source={PET_POSES.celebrate} style={rewardModalStyles.rewardPoseImg} resizeMode="contain" />
         </View>
         <Text style={rewardModalStyles.title}>¡Sesión completada!</Text>
-        <Text style={rewardModalStyles.subtitle}>Tu mascota está orgullosa de ti</Text>
+        <Text style={rewardModalStyles.subtitle}>Tu mascota está orgullosa de tu constancia</Text>
         <View style={rewardModalStyles.rewardsRow}>
           <View style={rewardModalStyles.rewardPill}>
-            <Ionicons name="sparkles" size={14} color="#F59E0B" style={{ marginRight: 5 }} />
+            <Ionicons name="sparkles" size={14} color="#F59E0B" style={rewardModalStyles.rewardIcon} />
             <Text style={rewardModalStyles.rewardText}>+{xp} XP</Text>
           </View>
           <View style={[rewardModalStyles.rewardPill, rewardModalStyles.coinPill]}>
