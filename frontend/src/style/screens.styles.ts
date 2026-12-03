@@ -641,6 +641,16 @@ export const petCareScreenStyles = StyleSheet.create({
     minHeight: 140,
     justifyContent: 'center',
   },
+  wardrobeTabContent: {
+    flexShrink: 1,
+    minHeight: 0,
+    justifyContent: 'flex-start',
+    overflow: 'hidden',
+  },
+  wardrobeScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -663,7 +673,8 @@ export const petCareScreenStyles = StyleSheet.create({
     paddingVertical: 6,
   },
   wardrobeContainer: {
-    paddingVertical: 4,
+    paddingTop: 4,
+    paddingBottom: 16,
   },
   wardrobeSubtitle: {
     fontFamily: 'Nunito_600SemiBold',

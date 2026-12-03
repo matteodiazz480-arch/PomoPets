@@ -298,14 +298,21 @@ export default function PetCareScreen() {
             )}
 
             {activeTab === 'wardrobe' && (
-              <View style={petCareScreenStyles.tabContent}>
+              <View
+                style={[
+                  petCareScreenStyles.wardrobeTabContent,
+                  { maxHeight: desktop ? 320 : Math.max(150, Math.round(height * 0.62) - 250 - insets.bottom) },
+                ]}
+              >
                 <ScrollView
                   horizontal={false}
+                  nestedScrollEnabled
                   showsVerticalScrollIndicator={false}
                   scrollEventThrottle={16}
                   onScroll={(e) => {
                     wardrobeScrollY.current = e.nativeEvent.contentOffset.y;
                   }}
+                  style={petCareScreenStyles.wardrobeScroll}
                   contentContainerStyle={petCareScreenStyles.wardrobeContainer}
                 >
                   <Text style={petCareScreenStyles.wardrobeSubtitle}>
