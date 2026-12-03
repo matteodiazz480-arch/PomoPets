@@ -282,7 +282,7 @@ export default function ProfileModal({ visible, onClose }: Props) {
                     reopenOnboarding();
                   }}
                 >
-                  <Ionicons name="sparkles-outline" size={13} color={colors.secondaryDark} />
+                  <Ionicons name="options-outline" size={13} color={colors.secondaryDark} />
                   <Text style={profileModalStyles.secondaryActionText}>Ajustar plan</Text>
                 </TouchableOpacity>
 
@@ -321,7 +321,7 @@ export default function ProfileModal({ visible, onClose }: Props) {
                     reopenOnboarding();
                   }}
                 >
-                  <Ionicons name="sparkles-outline" size={13} color={colors.secondaryDark} />
+                  <Ionicons name="options-outline" size={13} color={colors.secondaryDark} />
                   <Text style={profileModalStyles.secondaryActionText}>Ajustar plan</Text>
                 </TouchableOpacity>
               </View>

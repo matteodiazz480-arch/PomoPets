@@ -12,16 +12,19 @@ type Props = {
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   desktop?: boolean;
+  compact?: boolean;
 };
 
 const MAX_LENGTH = 60;
 
 function TaskRow({
   task,
+  compact = false,
   onToggle,
   onDelete,
 }: {
   task: Task;
+  compact?: boolean;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
@@ -53,7 +56,7 @@ function TaskRow({
   };
 
   return (
-    <View style={taskListStyles.row}>
+    <View style={[taskListStyles.row, compact && taskListStyles.compactRow]}>
       <TouchableOpacity
         style={taskListStyles.checkbox}
         activeOpacity={0.7}
@@ -71,7 +74,7 @@ function TaskRow({
         >
           {task.done && <Ionicons name="checkmark" size={14} color={colors.white} />}
         </Animated.View>
-        <Text style={[taskListStyles.taskText, task.done && taskListStyles.taskTextDone]} numberOfLines={2}>
+        <Text style={[taskListStyles.taskText, task.done && taskListStyles.taskTextDone]} numberOfLines={compact ? 1 : 2}>
           {task.text}
         </Text>
       </TouchableOpacity>
@@ -92,7 +95,7 @@ function TaskRow({
   );
 }
 
-export default function TaskList({ tasks, onAdd, onToggle, onDelete, desktop = false }: Props) {
+export default function TaskList({ tasks, onAdd, onToggle, onDelete, desktop = false, compact = false }: Props) {
   const [draft, setDraft] = useState('');
   const addScale = useRef(new Animated.Value(1)).current;
   const doneCount = tasks.filter((t) => t.done).length;
@@ -117,7 +120,7 @@ export default function TaskList({ tasks, onAdd, onToggle, onDelete, desktop = f
   };
 
   return (
-    <View style={[taskListStyles.card, desktop && taskListStyles.desktopCard]}>
+    <View style={[taskListStyles.card, desktop && taskListStyles.desktopCard, compact && taskListStyles.compactCard]}>
       <View style={taskListStyles.header}>
         <Text style={[taskListStyles.title, desktop && taskListStyles.desktopTitle]}>📝 Tareas de hoy</Text>
         {tasks.length > 0 && (
@@ -129,14 +132,14 @@ export default function TaskList({ tasks, onAdd, onToggle, onDelete, desktop = f
         )}
       </View>
 
-      <View style={taskListStyles.inputRow}>
+      <View style={[taskListStyles.inputRow, compact && taskListStyles.compactInputRow]}>
         <TextInput
           value={draft}
           onChangeText={setDraft}
           maxLength={MAX_LENGTH}
           placeholder="Ej: Repasar Álgebra"
           placeholderTextColor={colors.textSecondary}
-          style={[taskListStyles.input, desktop && taskListStyles.desktopInput]}
+          style={[taskListStyles.input, desktop && taskListStyles.desktopInput, compact && taskListStyles.compactInput]}
           returnKeyType="done"
           onSubmitEditing={handleAdd}
         />
@@ -168,8 +171,8 @@ export default function TaskList({ tasks, onAdd, onToggle, onDelete, desktop = f
         </Text>
       ) : (
         <View style={taskListStyles.list}>
-          {tasks.map((task) => (
-            <TaskRow key={task.id} task={task} onToggle={onToggle} onDelete={onDelete} />
+          {(compact ? tasks.slice(0, 2) : tasks).map((task) => (
+            <TaskRow key={task.id} task={task} compact={compact} onToggle={onToggle} onDelete={onDelete} />
           ))}
         </View>
       )}

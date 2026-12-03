@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -20,6 +22,7 @@ import {
   QUIZ_STEPS,
   buildIntelligentStudyPlan,
   type QuizAnswers,
+  type QuizOption,
   type StudyPlan,
 } from '../data/studyIntelligence';
 import {
@@ -31,6 +34,88 @@ import {
 import { colors, onboardingStyles } from '../style';
 
 type FlowStep = 'welcome' | 'quiz' | 'summary' | 'login';
+
+function AnimatedQuizOption({
+  option,
+  selected,
+  index,
+  stepKey,
+  onSelect,
+}: {
+  option: QuizOption<any>;
+  selected: boolean;
+  index: number;
+  stepKey: string;
+  onSelect: () => void;
+}) {
+  const entrance = useRef(new Animated.Value(0)).current;
+  const pressScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    entrance.setValue(0);
+    Animated.timing(entrance, {
+      toValue: 1,
+      duration: 240,
+      delay: index * 45,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [stepKey, index, entrance]);
+
+  useEffect(() => {
+    if (selected) {
+      Animated.sequence([
+        Animated.spring(pressScale, { toValue: 1.025, friction: 5, tension: 240, useNativeDriver: true }),
+        Animated.spring(pressScale, { toValue: 1, friction: 6, tension: 180, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [selected, pressScale]);
+
+  const translateY = entrance.interpolate({ inputRange: [0, 1], outputRange: [14, 0] });
+
+  return (
+    <Animated.View style={{ opacity: entrance, transform: [{ translateY }, { scale: pressScale }] }}>
+      <TouchableOpacity
+        style={[onboardingStyles.optionCard, selected && onboardingStyles.optionCardSelected]}
+        activeOpacity={0.86}
+        onPressIn={() => {
+          Animated.spring(pressScale, { toValue: 0.97, friction: 8, tension: 260, useNativeDriver: true }).start();
+        }}
+        onPressOut={() => {
+          Animated.spring(pressScale, { toValue: 1, friction: 5, tension: 200, useNativeDriver: true }).start();
+        }}
+        onPress={onSelect}
+      >
+        <View
+          style={[
+            onboardingStyles.optionIconBox,
+            selected && onboardingStyles.optionIconBoxSelected,
+          ]}
+        >
+          <Ionicons
+            name={option.icon as any}
+            size={24}
+            color={selected ? colors.secondaryDark : colors.primaryDark}
+          />
+        </View>
+        <View style={onboardingStyles.optionTextWrap}>
+          <Text
+            style={[
+              onboardingStyles.optionTitle,
+              selected && onboardingStyles.optionTitleSelected,
+            ]}
+          >
+            {option.title}
+          </Text>
+          <Text style={onboardingStyles.optionSubtitle}>{option.subtitle}</Text>
+        </View>
+        {selected && (
+          <Ionicons name="checkmark-circle" size={24} color={colors.secondaryDark} />
+        )}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+}
 
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
@@ -48,9 +133,56 @@ export default function OnboardingScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const mascotPop = useRef(new Animated.Value(0.88)).current;
+  const speechFade = useRef(new Animated.Value(0)).current;
+  const welcomeBob = useRef(new Animated.Value(0)).current;
+
   const currentQuizStep = QUIZ_STEPS[stepIdx];
   const selectedOption = currentQuizStep ? answers[currentQuizStep.key] : undefined;
   const pwdStrength = useMemo(() => getPasswordStrength(password), [password]);
+
+  useEffect(() => {
+    if (mode === 'welcome') {
+      const loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(welcomeBob, {
+            toValue: -6,
+            duration: 1400,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+          Animated.timing(welcomeBob, {
+            toValue: 0,
+            duration: 1400,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ])
+      );
+      loop.start();
+      return () => loop.stop();
+    }
+  }, [mode, welcomeBob]);
+
+  useEffect(() => {
+    if (mode !== 'quiz') return;
+    mascotPop.setValue(0.84);
+    speechFade.setValue(0);
+    Animated.parallel([
+      Animated.spring(mascotPop, {
+        toValue: 1,
+        friction: 6,
+        tension: 140,
+        useNativeDriver: true,
+      }),
+      Animated.timing(speechFade, {
+        toValue: 1,
+        duration: 240,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [mode, stepIdx, mascotPop, speechFade]);
 
   const triggerFeedback = () => {
     try {
@@ -163,7 +295,11 @@ export default function OnboardingScreen() {
         >
           <View style={onboardingStyles.welcomeCenter}>
             <View style={onboardingStyles.welcomeMascotWrap}>
-              <Image source={PET_POSES.wave} style={onboardingStyles.welcomeMascot} resizeMode="contain" />
+              <Animated.Image
+                source={PET_POSES.wave}
+                style={[onboardingStyles.welcomeMascot, { transform: [{ translateY: welcomeBob }] }]}
+                resizeMode="contain"
+              />
               <View style={onboardingStyles.welcomeFloorShadow} />
             </View>
             <Text style={onboardingStyles.welcomeBrand}>PomoPets</Text>
@@ -370,7 +506,7 @@ export default function OnboardingScreen() {
 
             <View style={onboardingStyles.strategyCard}>
               <View style={onboardingStyles.strategyHeader}>
-                <Ionicons name="sparkles" size={15} color={colors.primaryDark} />
+                <Ionicons name="time-outline" size={15} color={colors.primaryDark} />
                 <Text style={onboardingStyles.strategyTitle}>{computedPlan.chronotypeLabel}</Text>
               </View>
               <Text style={onboardingStyles.strategyText}>{computedPlan.strategyTip}</Text>
@@ -524,55 +660,27 @@ export default function OnboardingScreen() {
         </View>
 
         <View style={onboardingStyles.mascotDialogRow}>
-          <Image
+          <Animated.Image
             source={PET_POSES[currentQuizStep.pose]}
-            style={onboardingStyles.quizMascot}
+            style={[onboardingStyles.quizMascot, { transform: [{ scale: mascotPop }] }]}
             resizeMode="contain"
           />
-          <View style={onboardingStyles.speechCard}>
+          <Animated.View style={[onboardingStyles.speechCard, { opacity: speechFade }]}>
             <Text style={onboardingStyles.speechText}>{currentQuizStep.speech}</Text>
-          </View>
+          </Animated.View>
         </View>
 
         <View style={onboardingStyles.optionsList}>
-          {currentQuizStep.options.map((opt) => {
-            const isSelected = selectedOption === opt.id;
-            return (
-              <TouchableOpacity
-                key={opt.id}
-                style={[onboardingStyles.optionCard, isSelected && onboardingStyles.optionCardSelected]}
-                activeOpacity={0.86}
-                onPress={() => handleSelectOption(opt.id)}
-              >
-                <View
-                  style={[
-                    onboardingStyles.optionIconBox,
-                    isSelected && onboardingStyles.optionIconBoxSelected,
-                  ]}
-                >
-                  <Ionicons
-                    name={opt.icon as any}
-                    size={21}
-                    color={isSelected ? colors.secondaryDark : colors.primaryDark}
-                  />
-                </View>
-                <View style={onboardingStyles.optionTextWrap}>
-                  <Text
-                    style={[
-                      onboardingStyles.optionTitle,
-                      isSelected && onboardingStyles.optionTitleSelected,
-                    ]}
-                  >
-                    {opt.title}
-                  </Text>
-                  <Text style={onboardingStyles.optionSubtitle}>{opt.subtitle}</Text>
-                </View>
-                {isSelected && (
-                  <Ionicons name="checkmark-circle" size={22} color={colors.secondaryDark} />
-                )}
-              </TouchableOpacity>
-            );
-          })}
+          {currentQuizStep.options.map((opt, idx) => (
+            <AnimatedQuizOption
+              key={`${currentQuizStep.key}-${opt.id}`}
+              option={opt}
+              selected={selectedOption === opt.id}
+              index={idx}
+              stepKey={currentQuizStep.key}
+              onSelect={() => handleSelectOption(opt.id)}
+            />
+          ))}
         </View>
 
         <View style={onboardingStyles.bottomActions}>

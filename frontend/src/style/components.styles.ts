@@ -498,6 +498,12 @@ export const taskListStyles = StyleSheet.create({
     paddingHorizontal: 26,
     borderRadius: 28,
   },
+  compactCard: {
+    borderRadius: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginTop: 8,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -531,6 +537,9 @@ export const taskListStyles = StyleSheet.create({
     gap: 10,
     marginBottom: 14,
   },
+  compactInputRow: {
+    marginBottom: 8,
+  },
   input: {
     flex: 1,
     backgroundColor: colors.cardAlt,
@@ -542,6 +551,12 @@ export const taskListStyles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: colors.textPrimary,
+  },
+  compactInput: {
+    borderRadius: 13,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    fontSize: 13,
   },
   desktopInput: {
     minHeight: 52,
@@ -591,6 +606,9 @@ export const taskListStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 8,
+  },
+  compactRow: {
+    paddingVertical: 4,
   },
   checkbox: {
     flexDirection: 'row',

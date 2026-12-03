@@ -7,8 +7,8 @@ import { PET_POSES } from '../data/petPoses';
 import { loadScreenStyles } from '../style';
 import { preloadWebAsset, resolveAssetUri } from '../utils/assetUri';
 
-const LOAD_DURATION = 750;
-const HABITAT_BG = require('../../Pets/Background.png');
+const LOAD_DURATION = 1150;
+const BG_DAY = require('../../assets/backgrounds/bg_day.jpg');
 
 type Props = {
   ready: boolean;
@@ -20,6 +20,7 @@ export default function LoadScreen({ ready, onFinish }: Props) {
   const desktop = useWindowDimensions().width >= 900;
   const pop = useRef(new Animated.Value(0.94)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const progress = useRef(new Animated.Value(0)).current;
   const minTimeDoneRef = useRef(false);
   const finishedRef = useRef(false);
   const readyRef = useRef(ready);
@@ -36,12 +37,12 @@ export default function LoadScreen({ ready, onFinish }: Props) {
     preloadWebAsset(PET_POSES.curious, 'image');
     preloadWebAsset(EVOLUTION_STAGES[0].eyesOpen, 'image');
     preloadWebAsset(EVOLUTION_STAGES[0].videoWebm, 'video');
-    preloadWebAsset(HABITAT_BG, 'image');
+    preloadWebAsset(BG_DAY, 'image');
 
     Animated.parallel([
       Animated.timing(fade, {
         toValue: 1,
-        duration: 180,
+        duration: 200,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
@@ -53,16 +54,25 @@ export default function LoadScreen({ ready, onFinish }: Props) {
       }),
     ]).start();
 
-    const timer = setTimeout(() => {
-      minTimeDoneRef.current = true;
-      if (readyRef.current && !finishedRef.current) {
-        finishedRef.current = true;
-        onFinish();
-      }
-    }, LOAD_DURATION);
+    const barAnim = Animated.timing(progress, {
+      toValue: 1,
+      duration: LOAD_DURATION,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    });
 
-    return () => clearTimeout(timer);
-  }, [fade, onFinish, pop]);
+    barAnim.start(({ finished }) => {
+      if (finished) {
+        minTimeDoneRef.current = true;
+        if (readyRef.current && !finishedRef.current) {
+          finishedRef.current = true;
+          onFinish();
+        }
+      }
+    });
+
+    return () => barAnim.stop();
+  }, [fade, onFinish, pop, progress]);
 
   useEffect(() => {
     if (ready && minTimeDoneRef.current && !finishedRef.current) {
@@ -72,6 +82,7 @@ export default function LoadScreen({ ready, onFinish }: Props) {
   }, [ready, onFinish]);
 
   const iconSide = desktop ? 210 : 176;
+  const barWidth = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
 
   return (
     <View style={[loadScreenStyles.root, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 42 }]}>
@@ -101,6 +112,9 @@ export default function LoadScreen({ ready, onFinish }: Props) {
       </Animated.View>
       <View style={loadScreenStyles.bottomArea}>
         <Text style={[loadScreenStyles.brand, desktop && loadScreenStyles.desktopBrand]}>PomoPets</Text>
+        <View style={loadScreenStyles.track}>
+          <Animated.View style={[loadScreenStyles.fill, { width: barWidth }]} />
+        </View>
       </View>
     </View>
   );
