@@ -367,15 +367,16 @@ export const primaryButtonStyles = StyleSheet.create({
 export const speechBubbleStyles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
-    maxWidth: 280,
+    maxWidth: 310,
+    paddingHorizontal: 8,
   },
   bubble: {
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 2,
     borderColor: colors.border,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+    paddingVertical: 13,
+    paddingHorizontal: 20,
     shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 1,
@@ -383,21 +384,23 @@ export const speechBubbleStyles = StyleSheet.create({
     elevation: 3,
   },
   text: {
-    fontSize: 13,
+    fontSize: 13.5,
+    lineHeight: 20,
     fontWeight: '700',
     color: colors.textPrimary,
     textAlign: 'center',
   },
   largeWrap: {
-    maxWidth: 360,
+    maxWidth: 400,
   },
   largeBubble: {
-    borderRadius: 24,
-    paddingVertical: 14,
-    paddingHorizontal: 22,
+    borderRadius: 26,
+    paddingVertical: 16,
+    paddingHorizontal: 26,
   },
   largeText: {
     fontSize: 16,
+    lineHeight: 23,
   },
   tailShadow: {
     width: 0,

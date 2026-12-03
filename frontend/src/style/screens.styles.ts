@@ -117,7 +117,7 @@ export const habitatScreenStyles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   bubbleWrap: {
-    marginBottom: 4,
+    marginBottom: 10,
     alignItems: 'center',
   },
   petCharacter: {
@@ -488,7 +488,7 @@ export const petCareScreenStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   mobileStageAreaShift: {
-    justifyContent: 'flex-start',
+    justifyContent: 'center',
   },
   desktopStageAreaShift: {},
   mobileSheetOverlay: {

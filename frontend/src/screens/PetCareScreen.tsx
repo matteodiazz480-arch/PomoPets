@@ -56,7 +56,7 @@ export default function PetCareScreen() {
   const sheetTranslateY = useRef(new Animated.Value(0)).current;
   const petDropY = useRef(new Animated.Value(0)).current;
   const collapseOffset = Math.max(380, height * 0.65);
-  const mobileRestDrop = Math.max(110, Math.min(240, height * 0.27));
+  const mobileRestDrop = Math.max(120, Math.min(220, height * 0.22));
 
   const stage = getStageForLevel(level);
   const displayName = state.petName ?? stage.name;
@@ -168,7 +168,8 @@ export default function PetCareScreen() {
               petCareScreenStyles.stageArea,
               desktop ? petCareScreenStyles.desktopStageAreaShift : petCareScreenStyles.mobileStageAreaShift,
               !desktop && {
-                paddingTop: insets.top + Math.max(18, height * 0.03),
+                paddingTop: insets.top + 8,
+                paddingBottom: Math.round(height * (activeTab === 'feed' ? 0.40 : 0.58)),
                 transform: [{ translateY: petDropY }],
               },
             ]}
