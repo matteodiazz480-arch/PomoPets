@@ -106,13 +106,11 @@ export default function HabitatScreen() {
   const desktop = width >= 900;
   const timerSize = desktop
     ? Math.min(width >= 1050 ? 280 : 220, height * 0.31)
-    : height <= 750
-      ? 146
-      : 164;
+    : Math.max(108, Math.min(144, height * 0.165));
   const largeControls = width >= 1100;
   const petSize = desktop
     ? Math.min(440, height * 0.5, (width - 356) * 0.44)
-    : Math.min(208, height * 0.245, width * 0.54);
+    : Math.max(148, Math.min(192, height * 0.22, width * 0.48));
   const {
     state,
     level,
@@ -201,11 +199,17 @@ export default function HabitatScreen() {
           style={[
             habitatScreenStyles.focusColumn,
             desktop && habitatScreenStyles.desktopFocusColumn,
-            { paddingBottom: desktop ? 40 : insets.bottom + 94 },
+            { paddingBottom: desktop ? 40 : insets.bottom + 104 },
           ]}
         >
           <View style={habitatScreenStyles.focusInner}>
-            <View style={[habitatScreenStyles.card, desktop && habitatScreenStyles.desktopCard]}>
+            <View
+              style={
+                desktop
+                  ? [habitatScreenStyles.card, habitatScreenStyles.desktopCard]
+                  : { width: '100%', alignItems: 'center' }
+              }
+            >
               {state.studyPlan && (
                 <View style={habitatScreenStyles.planPill}>
                   <Text style={habitatScreenStyles.planPillText}>

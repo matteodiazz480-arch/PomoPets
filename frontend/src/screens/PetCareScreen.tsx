@@ -35,7 +35,7 @@ export default function PetCareScreen() {
   const desktop = width >= 900;
   const petSize = desktop
     ? Math.min(420, height * 0.46, (width - 328) * 0.4)
-    : Math.min(200, height * 0.26, width * 0.55);
+    : Math.max(152, Math.min(196, height * 0.23, width * 0.5));
   const statTrackWidth = desktop
     ? Math.max(120, Math.min(340, (width - 328) * 0.42 - 56))
     : Math.min(520, width) - SHEET_PADDING_H * 2;
@@ -54,7 +54,9 @@ export default function PetCareScreen() {
   const [sheetCollapsed, setSheetCollapsed] = useState(false);
   const wardrobeScrollY = useRef(0);
   const sheetTranslateY = useRef(new Animated.Value(0)).current;
-  const collapseOffset = Math.max(360, height * 0.58);
+  const petDropY = useRef(new Animated.Value(0)).current;
+  const collapseOffset = Math.max(380, height * 0.65);
+  const mobileRestDrop = Math.max(110, Math.min(240, height * 0.27));
 
   const stage = getStageForLevel(level);
   const displayName = state.petName ?? stage.name;
@@ -63,12 +65,20 @@ export default function PetCareScreen() {
 
   const animateSheet = (collapsed: boolean) => {
     setSheetCollapsed(collapsed);
-    Animated.spring(sheetTranslateY, {
-      toValue: collapsed ? collapseOffset : 0,
-      friction: 8,
-      tension: 120,
-      useNativeDriver: true,
-    }).start();
+    Animated.parallel([
+      Animated.spring(sheetTranslateY, {
+        toValue: collapsed ? collapseOffset : 0,
+        friction: 8,
+        tension: 120,
+        useNativeDriver: true,
+      }),
+      Animated.spring(petDropY, {
+        toValue: collapsed ? mobileRestDrop : 0,
+        friction: 8,
+        tension: 110,
+        useNativeDriver: true,
+      }),
+    ]).start();
   };
 
   const sheetPanResponder = useMemo(
@@ -101,7 +111,7 @@ export default function PetCareScreen() {
           animateSheet(false);
         },
       }),
-    [desktop, sheetCollapsed, activeTab, collapseOffset]
+    [desktop, sheetCollapsed, activeTab, collapseOffset, mobileRestDrop]
   );
 
   const collapsedPanResponder = useMemo(
@@ -146,12 +156,23 @@ export default function PetCareScreen() {
       coverOnDesktop={desktop}
     >
       <View style={[petCareScreenStyles.content, desktop && petCareScreenStyles.desktopContent]}>
-        <View style={[petCareScreenStyles.header, desktop && petCareScreenStyles.desktopHeader, { paddingTop: insets.top + 14 }]}>
-          <Text style={[petCareScreenStyles.headerTitle, desktop && petCareScreenStyles.desktopHeaderTitle]}>Mi Mascota</Text>
-        </View>
+        {desktop && (
+          <View style={[petCareScreenStyles.header, petCareScreenStyles.desktopHeader, { paddingTop: insets.top + 14 }]}>
+            <Text style={[petCareScreenStyles.headerTitle, petCareScreenStyles.desktopHeaderTitle]}>Mi Mascota</Text>
+          </View>
+        )}
 
         <View style={[petCareScreenStyles.desktopLayout, desktop && petCareScreenStyles.desktopLayoutWide]}>
-          <View style={[petCareScreenStyles.stageArea, desktop ? petCareScreenStyles.desktopStageAreaShift : petCareScreenStyles.mobileStageAreaShift]}>
+          <Animated.View
+            style={[
+              petCareScreenStyles.stageArea,
+              desktop ? petCareScreenStyles.desktopStageAreaShift : petCareScreenStyles.mobileStageAreaShift,
+              !desktop && {
+                paddingTop: insets.top + Math.max(18, height * 0.03),
+                transform: [{ translateY: petDropY }],
+              },
+            ]}
+          >
             <PetAvatar
               stageId={stage.id}
               eyesOpen={stage.eyesOpen}
@@ -166,7 +187,7 @@ export default function PetCareScreen() {
               <Text style={petCareScreenStyles.petName}>{displayName}</Text>
               <Ionicons name="pencil" size={12} color={colors.textSecondary} style={petCareScreenStyles.petNameIcon} />
             </TouchableOpacity>
-          </View>
+          </Animated.View>
 
           <Animated.View
             {...(!desktop ? sheetPanResponder.panHandlers : {})}
@@ -174,6 +195,8 @@ export default function PetCareScreen() {
             style={[
               petCareScreenStyles.sheet,
               desktop && petCareScreenStyles.desktopSheet,
+              !desktop && petCareScreenStyles.mobileSheetOverlay,
+              !desktop && { maxHeight: Math.max(320, height * 0.62) },
               { paddingBottom: desktop ? 24 : insets.bottom + 92 },
               !desktop && {
                 transform: [{ translateY: sheetTranslateY }],

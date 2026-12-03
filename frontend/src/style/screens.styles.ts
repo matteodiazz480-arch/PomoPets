@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { colors } from './colors';
 
 export const habitatScreenStyles = StyleSheet.create({
@@ -50,7 +50,7 @@ export const habitatScreenStyles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingBottom: 10,
+    paddingBottom: 8,
   },
   desktopPetSection: {
     flex: 1,
@@ -67,14 +67,15 @@ export const habitatScreenStyles = StyleSheet.create({
     borderLeftWidth: 1,
     borderRightWidth: 1,
     borderColor: colors.border,
-    paddingTop: 12,
-    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingHorizontal: 18,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   focusInner: {
-    flex: 1,
     width: '100%',
-    maxWidth: 560,
+    maxWidth: 460,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   mobileTimerBlock: {
@@ -486,8 +487,17 @@ export const petCareScreenStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mobileStageAreaShift: {},
+  mobileStageAreaShift: {
+    justifyContent: 'flex-start',
+  },
   desktopStageAreaShift: {},
+  mobileSheetOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 15,
+  },
   desktopLayout: {
     flex: 1,
   },
@@ -539,6 +549,7 @@ export const petCareScreenStyles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 16,
     elevation: 6,
+    ...(Platform.OS === 'web' ? ({ userSelect: 'none' } as any) : {}),
   },
   desktopSheet: {
     width: 530,
