@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState, type AppStateStatus } from 'react-native';
 import { playSound } from '../audio/sounds';
 import { ALL_ACCESSORY_IDS, getAccessoryById, type AccessoryCategory, type AccessoryId } from '../data/accessories';
+import { type CustomBackgroundId } from '../data/backgrounds';
 import { getFoodById, type FoodId } from '../data/food';
 import { getMissionById, type MissionId } from '../data/missions';
 import {
@@ -79,6 +80,8 @@ type GameState = {
   inventory: Partial<Record<FoodId, number>>;
   ownedAccessories: AccessoryId[];
   equippedAccessories: Partial<Record<AccessoryCategory, AccessoryId>>;
+  ownedBackgrounds: CustomBackgroundId[];
+  equippedBackground: CustomBackgroundId | null;
   lastStatsDecayDate: string | null;
   feedsToday: number;
   timerPhase: TimerPhase;
@@ -113,6 +116,8 @@ const DEFAULT_STATE: GameState = {
   inventory: {},
   ownedAccessories: ALL_ACCESSORY_IDS,
   equippedAccessories: { face: 'glasses_round' },
+  ownedBackgrounds: [],
+  equippedBackground: null,
   lastStatsDecayDate: null,
   feedsToday: 0,
   timerPhase: 'idle',
@@ -171,6 +176,8 @@ type GameContextValue = {
   buyAccessory: (id: AccessoryId, price: number) => boolean;
   equipAccessory: (id: AccessoryId) => void;
   unequipAccessory: (category: AccessoryCategory) => void;
+  buyBackground: (id: CustomBackgroundId, price: number) => boolean;
+  equipBackground: (id: CustomBackgroundId | null) => void;
   rewardCoins: (amount: number) => void;
   setPetName: (name: string) => void;
   setPlayerName: (name: string) => void;
@@ -700,6 +707,36 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const buyBackground = useCallback((id: CustomBackgroundId, price: number) => {
+    let success = false;
+    setState((prev) => {
+      const owned = prev.ownedBackgrounds ?? [];
+      if (owned.includes(id)) return prev;
+      if (prev.coins < price) return prev;
+      success = true;
+      playSound('success');
+      return {
+        ...prev,
+        coins: prev.coins - price,
+        ownedBackgrounds: [...owned, id],
+        equippedBackground: id,
+      };
+    });
+    return success;
+  }, []);
+
+  const equipBackground = useCallback((id: CustomBackgroundId | null) => {
+    playSound('tap');
+    setState((prev) => {
+      if (id === null) {
+        return { ...prev, equippedBackground: null };
+      }
+      const owned = prev.ownedBackgrounds ?? [];
+      if (!owned.includes(id)) return prev;
+      return { ...prev, equippedBackground: id };
+    });
+  }, []);
+
   const rewardCoins = useCallback((amount: number) => {
     playSound('coin');
     setState((prev) => ({
@@ -917,6 +954,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     buyAccessory,
     equipAccessory,
     unequipAccessory,
+    buyBackground,
+    equipBackground,
     rewardCoins,
     setPetName,
     setPlayerName,

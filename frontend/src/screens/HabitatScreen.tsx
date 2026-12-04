@@ -103,14 +103,14 @@ export default function HabitatScreen() {
   const timerSize = desktop
     ? Math.min(width >= 1050 ? 280 : 220, height * 0.31)
     : compactMobile
-      ? Math.max(96, Math.min(112, height * 0.155))
-      : Math.max(114, Math.min(148, height * 0.17));
+      ? Math.max(98, Math.min(114, height * 0.155))
+      : Math.max(124, Math.min(156, height * 0.18));
   const largeControls = width >= 1100;
   const petSize = desktop
     ? Math.min(440, height * 0.5, (width - 356) * 0.44)
     : compactMobile
-      ? Math.max(128, Math.min(156, height * 0.21))
-      : Math.max(150, Math.min(198, height * 0.23, width * 0.48));
+      ? Math.max(118, Math.min(142, height * 0.19))
+      : Math.max(138, Math.min(176, height * 0.21, width * 0.44));
   const {
     state,
     level,
@@ -177,7 +177,7 @@ export default function HabitatScreen() {
             habitatScreenStyles.focusColumn,
             desktop && habitatScreenStyles.desktopFocusColumn,
             compactMobile && habitatScreenStyles.compactFocusColumn,
-            { paddingBottom: desktop ? 40 : insets.bottom + (compactMobile ? 88 : 98) },
+            { paddingBottom: desktop ? 40 : insets.bottom + (compactMobile ? 86 : 82) },
           ]}
         >
           <View style={habitatScreenStyles.focusInner}>

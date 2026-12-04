@@ -77,7 +77,7 @@ export default function PetAvatar({
 
   const videoRef = useRef<any>(null);
   const webOverlayRef = useRef<any>(null);
-  const animStartRef = useRef<number>(Date.now());
+  const animStartRef = useRef<number>(typeof performance !== 'undefined' ? performance.now() : Date.now());
 
   const txAnim = useRef(new Animated.Value(0)).current;
   const tyAnim = useRef(new Animated.Value(0)).current;
@@ -107,16 +107,11 @@ export default function PetAvatar({
     }
 
     let rafId = 0;
+    let rvfcId = 0;
+    let active = true;
     const scaleFactor = size / 220;
 
-    const tick = () => {
-      let floatFrame = 0;
-      if (useWebVideo && videoReady && videoRef.current && typeof videoRef.current.currentTime === 'number') {
-        floatFrame = videoRef.current.currentTime * PET_ANIM_FPS;
-      } else if (!useWebVideo) {
-        floatFrame = ((Date.now() - animStartRef.current) / 1000) * PET_ANIM_FPS;
-      }
-
+    const applyPose = (floatFrame: number) => {
       const { dx, dy, rot, sc } = sampleTrack(track.frames, floatFrame);
       const pxX = dx * scaleFactor;
       const pxY = dy * scaleFactor;
@@ -129,13 +124,52 @@ export default function PetAvatar({
         rotAnim.setValue(rot);
         scAnim.setValue(sc);
       }
+    };
 
+    const getNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+    const computeCurrentFrame = () => {
+      const video = videoRef.current;
+      if (useWebVideo && video && video.readyState >= 2 && typeof video.currentTime === 'number') {
+        return video.currentTime * PET_ANIM_FPS;
+      }
+      if (!useWebVideo) {
+        return ((getNow() - animStartRef.current) / 1000) * PET_ANIM_FPS;
+      }
+      return 0;
+    };
+
+    applyPose(computeCurrentFrame());
+
+    const video = videoRef.current;
+    if (useWebVideo && video && typeof video.requestVideoFrameCallback === 'function') {
+      const onVideoFrame = (_now: number, metadata: { mediaTime?: number }) => {
+        if (!active) return;
+        const mediaTime = typeof metadata?.mediaTime === 'number' ? metadata.mediaTime : video.currentTime;
+        applyPose(mediaTime * PET_ANIM_FPS);
+        rvfcId = video.requestVideoFrameCallback(onVideoFrame);
+      };
+      rvfcId = video.requestVideoFrameCallback(onVideoFrame);
+      return () => {
+        active = false;
+        if (typeof video.cancelVideoFrameCallback === 'function') {
+          video.cancelVideoFrameCallback(rvfcId);
+        }
+      };
+    }
+
+    const tick = () => {
+      if (!active) return;
+      applyPose(computeCurrentFrame());
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [track, hasEquipped, isFocused, size, useWebVideo, videoReady, txAnim, tyAnim, rotAnim, scAnim]);
+    return () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+    };
+  }, [track, hasEquipped, isFocused, size, useWebVideo, txAnim, tyAnim, rotAnim, scAnim]);
 
   const rotateInterpolated = rotAnim.interpolate({
     inputRange: [-45, 45],
@@ -198,7 +232,7 @@ export default function PetAvatar({
             <Image
               source={activeAnimation || eyesOpen}
               onLoad={() => {
-                animStartRef.current = Date.now();
+                animStartRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
                 setPosterReady(true);
               }}
               style={[petAvatarStyles.petSprite, { width: size, height: size, left: 0 }]}

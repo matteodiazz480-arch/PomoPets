@@ -1197,6 +1197,19 @@ export const shopScreenStyles = StyleSheet.create({
     marginBottom: 8,
     position: 'relative',
   },
+  backgroundPreview: {
+    width: '100%',
+    aspectRatio: 1.5,
+    borderRadius: 14,
+    overflow: 'hidden',
+    backgroundColor: '#E2E8F0',
+    marginBottom: 8,
+    position: 'relative',
+  },
+  backgroundPreviewImage: {
+    width: '100%',
+    height: '100%',
+  },
   catPill: {
     position: 'absolute',
     top: 6,

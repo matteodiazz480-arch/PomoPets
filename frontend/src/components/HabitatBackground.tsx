@@ -1,5 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useGame } from '../context/GameContext';
+import { getBackgroundById } from '../data/backgrounds';
 import { habitatBackgroundStyles } from '../style';
 
 const BG_DAY = require('../../assets/backgrounds/bg_day.jpg');
@@ -28,6 +30,7 @@ type Props = {
 export default function HabitatBackground({ children, transparentDesktop = false }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
+  const { state } = useGame();
 
   if (desktop && transparentDesktop) {
     return (
@@ -38,7 +41,10 @@ export default function HabitatBackground({ children, transparentDesktop = false
   }
 
   const period = getHabitatPeriod();
-  const activeBg = BG_BY_PERIOD[period];
+  const customBg = state.equippedBackground ? getBackgroundById(state.equippedBackground) : undefined;
+  const activeBg = customBg
+    ? { source: customBg.source, fallbackColor: customBg.fallbackColor }
+    : BG_BY_PERIOD[period];
 
   return (
     <View style={[habitatBackgroundStyles.container, { backgroundColor: activeBg.fallbackColor }]}>

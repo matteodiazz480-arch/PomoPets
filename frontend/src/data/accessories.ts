@@ -6,11 +6,17 @@ export type AccessoryCategory = 'head' | 'face' | 'neck';
 export type AccessoryId =
   | 'glasses_round'
   | 'glasses_cool'
+  | 'glasses_heart'
+  | 'monocle_gold'
   | 'crown_gold'
   | 'hat_party'
   | 'flower_pin'
+  | 'beret_artist'
+  | 'headphones_gamer'
+  | 'cap_sport'
   | 'bowtie_red'
-  | 'scarf_cozy';
+  | 'scarf_cozy'
+  | 'bandana_star';
 
 export type AccessoryItem = {
   id: AccessoryId;
@@ -52,6 +58,24 @@ export const ACCESSORIES: AccessoryItem[] = [
     description: 'Estilo canchero y relajado con cristales polarizados.',
   },
   {
+    id: 'glasses_heart',
+    name: 'Lentes Corazón',
+    category: 'face',
+    price: 45,
+    iconName: 'heart-outline',
+    iconColor: '#EC4899',
+    description: 'Lentes rosas en forma de corazón con brillo glam.',
+  },
+  {
+    id: 'monocle_gold',
+    name: 'Monóculo Dorado',
+    category: 'face',
+    price: 60,
+    iconName: 'eye-outline',
+    iconColor: '#D97706',
+    description: 'Elegancia académica con marco de oro y cadenita.',
+  },
+  {
     id: 'crown_gold',
     name: 'Corona Real',
     category: 'head',
@@ -79,6 +103,33 @@ export const ACCESSORIES: AccessoryItem[] = [
     description: 'Delicada flor primaveral que adorna su orejita.',
   },
   {
+    id: 'beret_artist',
+    name: 'Boina Artística',
+    category: 'head',
+    price: 55,
+    iconName: 'color-palette-outline',
+    iconColor: '#BE123C',
+    description: 'Boina francesa suave para sesiones creativas y de lectura.',
+  },
+  {
+    id: 'headphones_gamer',
+    name: 'Auriculares Lo-Fi',
+    category: 'head',
+    price: 75,
+    iconName: 'headset-outline',
+    iconColor: '#0284C7',
+    description: 'Auriculares acolchados con luz neón para concentrarse con música.',
+  },
+  {
+    id: 'cap_sport',
+    name: 'Gorra Urbana',
+    category: 'head',
+    price: 50,
+    iconName: 'sunny-outline',
+    iconColor: '#2563EB',
+    description: 'Gorra bicolor con visera curva y energía deportiva.',
+  },
+  {
     id: 'bowtie_red',
     name: 'Moño Elegante',
     category: 'neck',
@@ -95,6 +146,15 @@ export const ACCESSORIES: AccessoryItem[] = [
     iconName: 'infinite-outline',
     iconColor: '#EA580C',
     description: 'Bufanda de lana a rayas para estudiar cómodo en invierno.',
+  },
+  {
+    id: 'bandana_star',
+    name: 'Pañuelo Estelar',
+    category: 'neck',
+    price: 40,
+    iconName: 'star-outline',
+    iconColor: '#0D9488',
+    description: 'Pañuelo aventurero turquesa con insignia de estrella dorada.',
   },
 ];
 

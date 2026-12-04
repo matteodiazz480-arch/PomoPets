@@ -653,6 +653,7 @@ export const timerRingStyles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
     justifyContent: 'center',
+    marginVertical: 4,
   },
   center: {
     position: 'absolute',
@@ -660,24 +661,24 @@ export const timerRingStyles = StyleSheet.create({
   },
   time: {
     fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 32,
+    fontSize: 30,
     color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
   smallTime: {
-    fontSize: 26,
+    fontSize: 25,
   },
   largeTime: {
     fontSize: 48,
   },
   sub: {
     fontFamily: 'Nunito_600SemiBold',
-    fontSize: 13,
+    fontSize: 12.5,
     color: colors.textSecondary,
     marginTop: 2,
   },
   smallSub: {
-    fontSize: 11.5,
+    fontSize: 11,
     marginTop: 1,
   },
   largeSub: {
